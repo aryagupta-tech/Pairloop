@@ -173,7 +173,7 @@ test('reasoning effort is sent in each protocol\'s own field, and never to Messa
   await runAgent({credentials, model: 'm', messages: [{role: 'user', content: 'Hi'}], signal: signal(), fetch: capture, reasoningEffort: 'high'});
   assert.deepEqual(bodies.at(-1)?.reasoning, {effort: 'high'});
   const chat: typeof fetch = async (_url, init) => {bodies.push(JSON.parse(String(init?.body))); return stream([{choices: [{index: 0, delta: {content: 'ok'}, finish_reason: 'stop'}]}, '[DONE]']);};
-  await runAgent({credentials: {kind: 'compatible', apiKey: 'k', baseUrl: 'https://api.meta.ai/v1'}, model: 'm', messages: [{role: 'user', content: 'Hi'}], signal: signal(), fetch: chat, reasoningEffort: 'low'});
+  await runAgent({credentials: {kind: 'compatible', apiKey: 'k', baseUrl: 'https://api.example.com/v1'}, model: 'm', messages: [{role: 'user', content: 'Hi'}], signal: signal(), fetch: chat, reasoningEffort: 'low'});
   assert.equal(bodies.at(-1)?.reasoning_effort, 'low');
   await assert.rejects(runAgent({credentials, model: 'm', messages: [{role: 'user', content: 'Hi'}], signal: signal(), fetch: capture, reasoningEffort: 'HIGH; drop'}), ProviderError);
 });
@@ -233,13 +233,13 @@ test('a screenshot reaches the model as an image part, and malformed images are 
   const image = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
   let body: Record<string, unknown> | undefined;
   const fakeFetch: typeof fetch = async (_url, init) => {body = JSON.parse(String(init?.body)); return stream([{choices: [{delta: {content: 'I see the overlap.'}, finish_reason: null}]}, {choices: [{delta: {}, finish_reason: 'stop'}]}, '[DONE]']);};
-  const meta = {kind: 'compatible' as const, apiKey: 'synthetic-meta', baseUrl: 'https://api.meta.ai/v1'};
-  const result = await runAgent({credentials: meta, model: 'muse-spark-1.3', messages: [{role: 'user', content: 'What is wrong here?', images: [image]}], signal: signal(), fetch: fakeFetch});
+  const compatible = {kind: 'compatible' as const, apiKey: 'synthetic-key', baseUrl: 'https://api.example.com/v1'};
+  const result = await runAgent({credentials: compatible, model: 'test-model', messages: [{role: 'user', content: 'What is wrong here?', images: [image]}], signal: signal(), fetch: fakeFetch});
   assert.equal(result.text, 'I see the overlap.');
   const messages = body?.messages as {content: unknown}[];
   assert.deepEqual(messages.at(-1)?.content, [{type: 'text', text: 'What is wrong here?'}, {type: 'image_url', image_url: {url: image}}]);
   for (const bad of ['data:image/svg+xml;base64,PHN2Zz4=', 'https://example.com/a.png']) {
-    await assert.rejects(runAgent({credentials: meta, model: 'muse-spark-1.3', messages: [{role: 'user', content: 'x', images: [bad]}], signal: signal(), fetch: fakeFetch}), /context is invalid/);
+    await assert.rejects(runAgent({credentials: compatible, model: 'test-model', messages: [{role: 'user', content: 'x', images: [bad]}], signal: signal(), fetch: fakeFetch}), /context is invalid/);
   }
 });
 
@@ -250,7 +250,7 @@ test('text from separate agent turns keeps a paragraph break, in the stream and 
     {choices: [{delta: {}, finish_reason: 'tool_calls'}]}, '[DONE]',
   ]) : stream([{choices: [{delta: {content: 'Found it.'}, finish_reason: null}]}, {choices: [{delta: {}, finish_reason: 'stop'}]}, '[DONE]']);
   let streamed = '';
-  const result = await runAgent({credentials: {kind: 'compatible', apiKey: 'synthetic-meta', baseUrl: 'https://api.meta.ai/v1'}, model: 'muse-spark-1.3', messages: [{role: 'user', content: 'Read'}], tools: [...tools], executeTool: async () => ({text: 'hello'}), signal: signal(), fetch: fakeFetch, onEvent: event => {if (event.type === 'text.delta') streamed += event.text;}});
+  const result = await runAgent({credentials: {kind: 'compatible', apiKey: 'synthetic-key', baseUrl: 'https://api.example.com/v1'}, model: 'test-model', messages: [{role: 'user', content: 'Read'}], tools: [...tools], executeTool: async () => ({text: 'hello'}), signal: signal(), fetch: fakeFetch, onEvent: event => {if (event.type === 'text.delta') streamed += event.text;}});
   assert.equal(result.text, 'Checking the workspace.\n\nFound it.');
   assert.equal(streamed, result.text);
 });
@@ -334,7 +334,7 @@ test('directions sent while the agent works reach the next turn in each protocol
     anthropic: text => [{type: 'message_start', message: {usage: {input_tokens: 1}}}, {type: 'content_block_start', index: 0, content_block: {type: 'text', text: ''}}, {type: 'content_block_delta', index: 0, delta: {type: 'text_delta', text}}, {type: 'content_block_stop', index: 0}, {type: 'message_delta', delta: {stop_reason: 'end_turn'}, usage: {output_tokens: 1}}, {type: 'message_stop'}],
   };
   const kinds: [string, ProviderCredentials][] = [
-    ['chat', {kind: 'compatible', apiKey: 'synthetic-meta', baseUrl: 'https://api.meta.ai/v1'}],
+    ['chat', {kind: 'compatible', apiKey: 'synthetic-key', baseUrl: 'https://api.example.com/v1'}],
     ['responses', credentials],
     ['anthropic', {kind: 'anthropic', apiKey: 'synthetic-claude'}],
   ];
@@ -376,7 +376,7 @@ test('images a tool produced reach the next request in each protocol, and only t
     anthropic: [{type: 'message_start', message: {usage: {input_tokens: 1}}}, {type: 'content_block_start', index: 0, content_block: {type: 'text', text: ''}}, {type: 'content_block_delta', index: 0, delta: {type: 'text_delta', text: 'Looks right.'}}, {type: 'content_block_stop', index: 0}, {type: 'message_delta', delta: {stop_reason: 'end_turn'}, usage: {output_tokens: 1}}, {type: 'message_stop'}],
   };
   const kinds: [string, ProviderCredentials, string][] = [
-    ['chat', {kind: 'compatible', apiKey: 'synthetic', baseUrl: 'https://api.meta.ai/v1'}, 'image_url'],
+    ['chat', {kind: 'compatible', apiKey: 'synthetic', baseUrl: 'https://api.example.com/v1'}, 'image_url'],
     ['responses', credentials, 'input_image'],
     ['anthropic', {kind: 'anthropic', apiKey: 'synthetic-claude'}, 'image'],
   ];
@@ -461,55 +461,11 @@ test('the provider\'s own web search is requested only when allowed, reported, a
   assert.deepEqual(resent.content[0]?.input, {query: 'vitest 5 release'});
 });
 
-test('Muse runs on Meta\'s Responses API with its web search, and falls back to Chat Completions if refused', async () => {
-  const meta: ProviderCredentials = {kind: 'meta', apiKey: 'synthetic-meta'};
-  const urls: string[] = [];
-  const bodies: Record<string, unknown>[] = [];
-  const reasoning = {type: 'reasoning', id: 'rs_1', summary: []};
-  const call = {type: 'function_call', call_id: 'c1', name: 'read_file', arguments: '{"path":"a.txt"}'};
-  let turn = 0;
-  const responses: typeof fetch = async (url, init) => {
-    urls.push(String(url)); bodies.push(JSON.parse(String(init?.body)));
-    if (++turn === 1) return stream([{type: 'response.completed', response: {status: 'completed', output: [reasoning, call]}}]);
-    const search = {type: 'web_search_call', id: 'ws_1', status: 'completed', action: {type: 'search', query: 'muse spark'}};
-    return stream([{type: 'response.output_item.done', item: search}, done('Found it.')]);
-  };
-  const searched: string[] = [];
-  const answer = await runAgent({credentials: meta, model: 'muse-spark-1.3', messages: [{role: 'user', content: 'Look it up'}], tools, hostedSearch: true, signal: signal(), fetch: responses,
-    executeTool: async () => ({text: 'hello'}), onEvent: event => {if (event.type === 'web.search') searched.push(event.query);}});
-  assert.equal(answer.text, 'Found it.');
-  assert.equal(urls[0], 'https://api.meta.ai/v1/responses');
-  assert.equal(bodies[0]?.include, undefined, 'encrypted reasoning is not asked of Meta');
-  assert.deepEqual((bodies[0]?.tools as {type: string}[]).map(tool => tool.type), ['function', 'web_search']);
-  // The reasoning item is not sent back; the call and its result are.
-  const carried = bodies[1]?.input as {type?: string}[];
-  assert.equal(carried.some(item => item.type === 'reasoning'), false);
-  assert.deepEqual(carried.filter(item => item.type).map(item => item.type), ['function_call', 'function_call_output']);
-  assert.deepEqual(searched, ['muse spark']);
-  // Another endpoint is refused for Meta credentials.
-  await assert.rejects(runAgent({credentials: {...meta, baseUrl: 'https://api.example.com/v1'}, model: 'muse-spark-1.3', messages: [{role: 'user', content: 'x'}], signal: signal(), fetch: responses}), /fixed official API endpoint/u);
-
-  // A refused Responses request: this run and later ones use Chat Completions.
-  const fallbackUrls: string[] = [];
-  const fallback: typeof fetch = async url => {
-    fallbackUrls.push(String(url));
-    if (String(url).endsWith('/responses')) return new Response(JSON.stringify({error: {message: 'unknown parameter'}}), {status: 400, headers: {'content-type': 'application/json'}});
-    return stream([{choices: [{delta: {content: 'ok'}, finish_reason: null}]}, {choices: [{delta: {}, finish_reason: 'stop'}]}, '[DONE]']);
-  };
-  const first = await runAgent({credentials: meta, model: 'muse-fallback-test', messages: [{role: 'user', content: 'x'}], signal: signal(), fetch: fallback});
-  assert.equal(first.text, 'ok');
-  await runAgent({credentials: meta, model: 'muse-fallback-test', messages: [{role: 'user', content: 'y'}], signal: signal(), fetch: fallback});
-  assert.deepEqual(fallbackUrls, ['https://api.meta.ai/v1/responses', 'https://api.meta.ai/v1/chat/completions', 'https://api.meta.ai/v1/chat/completions']);
-  // Credentials and rate limits are not protocol problems: no fallback.
-  await assert.rejects(runAgent({credentials: meta, model: 'muse-auth-test', messages: [{role: 'user', content: 'x'}], signal: signal(),
-    fetch: async () => new Response('{}', {status: 401, headers: {'content-type': 'application/json'}})}), (error: unknown) => error instanceof ProviderError && error.status === 401);
-});
-
 test('a local model is reached over Chat Completions on this computer only', async () => {
   const urls: string[] = [];
-  const local: typeof fetch = async url => {urls.push(String(url)); return stream([{choices: [{delta: {content: 'hi from glimmer'}, finish_reason: null}]}, {choices: [{delta: {}, finish_reason: 'stop'}]}, '[DONE]']);};
-  const answer = await runAgent({credentials: {kind: 'local', apiKey: 'not-needed', baseUrl: 'http://localhost:11434/v1'}, model: 'muse-glimmer', messages: [{role: 'user', content: 'hi'}], signal: signal(), fetch: local});
-  assert.equal(answer.text, 'hi from glimmer');
+  const local: typeof fetch = async url => {urls.push(String(url)); return stream([{choices: [{delta: {content: 'hi from local'}, finish_reason: null}]}, {choices: [{delta: {}, finish_reason: 'stop'}]}, '[DONE]']);};
+  const answer = await runAgent({credentials: {kind: 'local', apiKey: 'not-needed', baseUrl: 'http://localhost:11434/v1'}, model: 'local-model', messages: [{role: 'user', content: 'hi'}], signal: signal(), fetch: local});
+  assert.equal(answer.text, 'hi from local');
   assert.deepEqual(urls, ['http://localhost:11434/v1/chat/completions']);
   for (const baseUrl of ['http://192.168.1.5:11434/v1', 'http://example.com/v1', 'ftp://localhost/v1', 'http://user:pw@localhost:1234/v1']) {
     await assert.rejects(runAgent({credentials: {kind: 'local', apiKey: 'x', baseUrl}, model: 'm', messages: [{role: 'user', content: 'hi'}], signal: signal(), fetch: local}), /served on this computer/u, baseUrl);

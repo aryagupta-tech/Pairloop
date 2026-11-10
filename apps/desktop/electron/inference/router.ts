@@ -11,26 +11,25 @@ import type {TerminalHost} from './terminal';
 import {SkillError} from './skills';
 import {McpError,type McpServer} from './mcp';
 import type {AddConnectionInput} from '../../src/bridge/inference';
-import {MAX_PCM_BYTES,VoiceError,chooseVoiceConnection,transcribeMeta,transcribeOpenAI} from './voice';
+import {MAX_PCM_BYTES,VoiceError,chooseVoiceConnection,transcribeOpenAI} from './voice';
 import {publicProviderFetch} from './network';
-import {SegmentError,metaConnection,segmentPoint,type Point} from './segment';
 
-/** Speech to text with the host's own Meta or OpenAI connection. */
-async function transcribe(manager:ConnectionManager,coordinator:HostCoordinator,audio:string):Promise<{text:string;provider:'meta'|'openai'}>{
+/** Speech to text with the host's own OpenAI connection. */
+async function transcribe(manager:ConnectionManager,coordinator:HostCoordinator,audio:string):Promise<{text:string;provider:'openai'}>{
   const connection=chooseVoiceConnection(await manager.list(),(await coordinator.selection())?.connectionId??null);
-  if(!connection)throw new VoiceError('VOICE_UNAVAILABLE','Voice needs a Meta (Muse Voice Transcribe) or OpenAI connection. Add one in Settings → Models.');
+  if(!connection)throw new VoiceError('VOICE_UNAVAILABLE','Voice needs an OpenAI connection. Add one in Settings → Models.');
   const credentials=await manager.resolve(connection.id);
   const pcm=Buffer.from(audio,'base64');
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),60_000);timer.unref();
   try{
-    const text=connection.provider==='meta'?await transcribeMeta(credentials,pcm,controller.signal):await transcribeOpenAI(credentials,pcm,publicProviderFetch,controller.signal);
-    return {text,provider:connection.provider==='meta'?'meta':'openai'};
+    const text=await transcribeOpenAI(credentials,pcm,publicProviderFetch,controller.signal);
+    return {text,provider:'openai'};
   }finally{clearTimeout(timer);}
 }
 
 const schemas={
   conflictContext:z.tuple([z.uuid()]),analyzeConflict:z.tuple([z.unknown()]),verify:z.tuple([z.unknown()]),syncVerification:z.tuple([z.uuid()]),
-  list:z.tuple([]),add:z.tuple([z.object({provider:z.enum(['meta','openai','anthropic','kimi','compatible','local']),apiKey:z.string().min(1).max(8192).optional(),name:z.string().max(120).optional(),baseUrl:z.string().max(2048).optional()}).strict()]),
+  list:z.tuple([]),add:z.tuple([z.object({provider:z.enum(['openai','anthropic','kimi','compatible','local']),apiKey:z.string().min(1).max(8192).optional(),name:z.string().max(120).optional(),baseUrl:z.string().max(2048).optional()}).strict()]),
   remove:z.tuple([z.uuid()]),models:z.tuple([z.uuid()]),connectChatGPT:z.tuple([z.uuid().optional()]),cancelChatGPT:z.tuple([]),
   manageChatGPTUsage:z.tuple([]),acknowledgeChatGPTPlan:z.tuple([z.uuid()]),
   select:z.tuple([z.unknown()]),brief:z.tuple([z.unknown()]),decide:z.tuple([z.uuid(),z.boolean()]),setAccess:z.tuple([z.uuid(),z.enum(['ask','auto','full'])]),approvals:z.tuple([]),selection:z.tuple([]),
@@ -40,8 +39,6 @@ const schemas={
   terminalRun:z.tuple([z.uuid(),z.string().min(1).max(8000)]),terminalStop:z.tuple([z.uuid()]),run:z.tuple([z.unknown()]),stop:z.tuple([z.uuid()]),
   listFiles:z.tuple([z.uuid().nullable(),z.uuid().nullable()]),skills:z.tuple([z.uuid().nullable(),z.uuid().nullable()]),
   saveSkill:z.tuple([z.object({name:z.string().min(1).max(48),description:z.string().max(300),body:z.string().min(1).max(32_000)}).strict()]),deleteSkill:z.tuple([z.string().min(1).max(48)]),
-  segment:z.tuple([z.string().min(1).max(12_000_000),z.object({x:z.number().int().min(0),y:z.number().int().min(0),width:z.number().int().min(1).max(20_000),height:z.number().int().min(1).max(20_000)}).strict()]),
-  segmentAvailable:z.tuple([]),
   transcribe:z.tuple([z.string().min(1).max(Math.ceil(MAX_PCM_BYTES/3)*4).regex(/^[A-Za-z0-9+/]+={0,2}$/u)]),
   compact:z.tuple([z.unknown()]),contextUsage:z.tuple([z.uuid()]),usageLimits:z.tuple([z.uuid()]),undoPreview:z.tuple([z.uuid()]),undo:z.tuple([z.uuid()]),
   editors:z.tuple([]),mcpServers:z.tuple([]),mcpDelete:z.tuple([z.uuid()]),mcpTest:z.tuple([z.uuid()]),
@@ -104,14 +101,6 @@ export async function routeInference(manager:ConnectionManager,coordinator:HostC
       case 'contextUsage':value=await coordinator.contextUsage(values[0] as string);break;
       case 'usageLimits':value=await coordinator.usageLimits(values[0] as string);break;
       case 'transcribe':value=await transcribe(manager,coordinator,values[0] as string);break;
-      case 'segmentAvailable':value=Boolean(metaConnection(await manager.list(),null));break;
-      case 'segment':{
-        const connection=metaConnection(await manager.list(),(await coordinator.selection())?.connectionId??null);
-        if(!connection)throw new SegmentError('SEGMENT_UNAVAILABLE','Outlining with SAM 3.1 needs a Meta connection. Drag a box around the problem instead.');
-        const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45_000);timer.unref();
-        try{value=await segmentPoint(await manager.resolve(connection.id),values[0] as string,values[1] as Point,publicProviderFetch,controller.signal);}finally{clearTimeout(timer);}
-        break;
-      }
       case 'undoPreview':value=await coordinator.undoPreview(values[0] as string);break;
       case 'undo':value=await coordinator.undo(values[0] as string);break;
       case 'editors':value=await host.editors();break;
@@ -125,7 +114,7 @@ export async function routeInference(manager:ConnectionManager,coordinator:HostC
     }
     return {ok:true,value};
   }catch(error){
-    if(error instanceof ConnectionError||error instanceof ProviderError||error instanceof RuntimeError||error instanceof ProjectError||error instanceof SkillError||error instanceof McpError||error instanceof VoiceError||error instanceof SegmentError)return {ok:false,error:{code:error.code,message:error.message}};
+    if(error instanceof ConnectionError||error instanceof ProviderError||error instanceof RuntimeError||error instanceof ProjectError||error instanceof SkillError||error instanceof McpError||error instanceof VoiceError)return {ok:false,error:{code:error.code,message:error.message}};
     return {ok:false,error:toError(error)};
   }
 }

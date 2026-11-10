@@ -1,7 +1,7 @@
 // The composer's run settings, side by side like a chat app: which model, how much effort, how much
 // access, plus prompts you've saved. They belong to the host; teammates don't see them.
 import { useEffect, useState } from 'react';
-import { BookMarked, Check, Globe, ChevronDown, Gauge, Hand, Infinity as InfinityIcon, Lock, LockOpen, Plus, Settings2, ShieldCheck, Trash2 } from 'lucide-react';
+import { BookMarked, Check, Globe, ChevronDown, Gauge, Hand, Lock, LockOpen, Plus, Settings2, ShieldCheck, Trash2 } from 'lucide-react';
 import { getBridge } from '../bridge/client';
 import type { AccessLevel } from '../bridge/execution';
 import type { InferenceModel } from '../bridge/inference';
@@ -53,12 +53,12 @@ export function ModelPicker() {
     return () => { current = false; };
   }, [connections.map((c) => c.id).join(), accountId, retry]);
 
-  const label = selection ? prettyModel(selection.modelName ?? selection.model) : 'Choose model';
+  const label = selection ? selection.modelName ?? selection.model : 'Choose model';
   const items = connections.flatMap((connection) => [
     ...(connections.length > 1 ? [{ id: `h-${connection.id}`, separator: true as const, label: connection.name }] : []),
     ...(models[connection.id] ?? []).map((model) => ({
       id: `${connection.id}:${model.id}`,
-      label: prettyModel(model.name || model.id),
+      label: model.name || model.id,
       checked: selection?.connectionId === connection.id && selection.model === model.id,
       onSelect: () => void execution.selectConnection(connection.id, model.id, model.name, true),
     })),
@@ -78,7 +78,6 @@ export function ModelPicker() {
       ]}
       trigger={(t) => (
         <button type="button" {...t} aria-label={`Model: ${label}`} className={cx('composer-pick composer-model-pick', !selection && 'is-empty')} data-tip="Model" data-tip-side="top">
-          {selection && /muse/i.test(selection.model) && <InfinityIcon className="meta-mark" size={16} strokeWidth={2} aria-hidden />}
           <span className="truncate">{label}</span>
           <ChevronDown size={13} aria-hidden />
         </button>
@@ -87,11 +86,6 @@ export function ModelPicker() {
   );
 }
 
-/** muse-spark-1.3 → Muse Spark 1.3; other ids pass through. */
-function prettyModel(id: string): string {
-  const muse = /^muse-([a-z]+)-([\d.]+)$/i.exec(id);
-  return muse ? `Muse ${muse[1]![0]!.toUpperCase()}${muse[1]!.slice(1)} ${muse[2]}` : id;
-}
 
 
 /* ---------------------------------------------------------------- Effort */
@@ -157,7 +151,7 @@ export function AccessPicker({ sessionId }: { sessionId: string | null }) {
         { id: 'sep', separator: true as const },
         {
           id: 'web', label: 'Allow web search', icon: Globe, checked: web && webSupported,
-          description: webSupported ? 'The model’s provider searches the web itself, so searches aren’t approved one by one. Replies cite their sources.' : 'This provider doesn’t offer its own web search. Choose Muse, GPT or Claude to use it.',
+          description: webSupported ? 'The model’s provider searches the web itself, so searches aren’t approved one by one. Replies cite their sources.' : 'This provider doesn’t offer its own web search. Choose GPT or Claude to use it.',
           disabled: (webSupported ? false : 'Not available for this model') as string | false,
           onSelect: () => execution.setWebSearch(sessionId, !web),
         },

@@ -127,7 +127,7 @@ export async function discardWork(sessionId:string):Promise<boolean>{
   useApp.getState().toast('The session’s worktree was removed. The conversation stays.','info');
   return true;
 }
-/** Muse Wonder (or the selected model) drafts the pull request; the host edits it before anything is sent. */
+/** The selected model drafts the pull request; the host edits it before anything is sent. */
 export async function draftPullRequest(sessionId:string):Promise<{title:string;body:string}|null>{
   const selection=getSelection();
   if(!selection){useApp.getState().toast('Choose a model in Settings to draft the pull request, or write it yourself.','info');return null;}

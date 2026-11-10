@@ -35,28 +35,18 @@ describe('host-only AI connections', () => {
     expect((await manager.resolve(added.id)).apiKey).toBe('synthetic-api-key-not-a-real-secret');
     expect([...storage.records.values()][0]?.connections[0]?.apiKey).toBe('synthetic-api-key-not-a-real-secret');
   });
-  it('connects Meta Muse at its fixed endpoint over the Responses API and never accepts another address',async () => {
+  it('drops a saved connection for a provider this version no longer offers, and its key with it',async () => {
     const identity=account(),storage=memory();
-    const transport=vi.fn(async (url:string,options?:{headers?:Record<string,string>}) => {
-      expect(url).toBe('https://api.meta.ai/v1/models');
-      expect(options?.headers?.authorization).toBe('Bearer synthetic-meta-key');
-      return {object:'list',data:[{id:'muse-wonder-1.0'},{id:'sam-3.1'},{id:'muse-image-1.0'},{id:'muse-voice-transcribe-1.0'},{id:'muse-spark-1.3'}]};
-    });
-    const manager=new ConnectionManager({account:identity.value,storeFactory:storage.factory,transport});
-    const meta=await manager.add({provider:'meta',apiKey:'synthetic-meta-key'});
-    expect(meta).toMatchObject({provider:'meta',name:'Meta Muse',baseUrl:'https://api.meta.ai/v1'});
-    expect(await manager.resolve(meta.id)).toEqual({kind:'meta',apiKey:'synthetic-meta-key',baseUrl:'https://api.meta.ai/v1'});
-    expect((await manager.models(meta.id)).map(model=>model.id)).toEqual(['muse-spark-1.3','muse-wonder-1.0']);
-    await expect(manager.add({provider:'meta',apiKey:'synthetic-meta-key',baseUrl:'https://attacker.example/v1'})).rejects.toHaveProperty('code','invalid_provider_url');
-  });
-  it('offers Meta\'s documented models only when its live catalog is empty',async () => {
-    const identity=account(),storage=memory();
-    const transport=vi.fn(async () => ({object:'list',data:[]}));
-    const manager=new ConnectionManager({account:identity.value,storeFactory:storage.factory,transport});
-    const meta=await manager.add({provider:'meta',apiKey:'synthetic-meta-key'});
-    expect((await manager.models(meta.id)).map(model=>model.id)).toEqual(['muse-spark-1.3','muse-wonder-1.0']);
+    const manager=new ConnectionManager({account:identity.value,storeFactory:storage.factory});
     const openai=await manager.add({provider:'openai',apiKey:'synthetic-openai-key'});
-    expect(await manager.models(openai.id)).toEqual([]);
+    const [scope,record]=[...storage.records.entries()][0]!;
+    const retired={id:'4c6d8f8e-2b1a-4c3d-9e8f-7a6b5c4d3e2f',name:'Retired',provider:'retired-provider',baseUrl:'https://retired.example/v1',apiKey:'synthetic-retired-key'};
+    storage.records.set(scope,{...record,connections:[...record.connections,retired as unknown as ConnectionRecord['connections'][number]]});
+    expect((await manager.list()).map(item=>item.id)).toEqual([openai.id]);
+    await expect(manager.resolve(retired.id)).rejects.toHaveProperty('code','connection_not_found');
+    expect(()=>manager.add({provider:'retired-provider',apiKey:'synthetic-key'} as never)).toThrow();
+    await manager.add({provider:'kimi',apiKey:'synthetic-kimi-key'});
+    expect(JSON.stringify(storage.records.get(scope))).not.toContain('synthetic-retired-key');
   });
   it('keeps Google account/device/service scopes separate and does not auto-infer on save',async () => {
     const identity=account(),storage=memory(),transport=vi.fn();
@@ -137,10 +127,10 @@ describe('OS-encrypted connection storage', () => {
   });
 });
 
-describe('local models (Muse Glimmer, Ollama, LM Studio)', () => {
+describe('local models (Ollama, LM Studio)', () => {
   it('connects to a server on this computer without a key and lists its models',async () => {
     const seen:string[]=[];
-    const server=createServer((request,response)=>{seen.push(`${request.url} ${request.headers.authorization}`);response.setHeader('content-type','application/json');response.end(JSON.stringify({object:'list',data:[{id:'muse-glimmer:30b'},{id:'qwen3:8b'}]}));});
+    const server=createServer((request,response)=>{seen.push(`${request.url} ${request.headers.authorization}`);response.setHeader('content-type','application/json');response.end(JSON.stringify({object:'list',data:[{id:'llama3.2:3b'},{id:'qwen3:8b'}]}));});
     await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
     try{
       const port=(server.address() as {port:number}).port;
@@ -148,7 +138,7 @@ describe('local models (Muse Glimmer, Ollama, LM Studio)', () => {
       const local=await manager.add({provider:'local',baseUrl:`http://127.0.0.1:${port}/v1/`});
       expect(local).toMatchObject({provider:'local',name:'Local model',baseUrl:`http://127.0.0.1:${port}/v1`,status:'ready'});
       expect(await manager.resolve(local.id)).toMatchObject({kind:'local',baseUrl:`http://127.0.0.1:${port}/v1`});
-      expect((await manager.models(local.id)).map(model=>model.id)).toEqual(['muse-glimmer:30b','qwen3:8b']);
+      expect((await manager.models(local.id)).map(model=>model.id)).toEqual(['llama3.2:3b','qwen3:8b']);
       expect(seen).toEqual(['/v1/models Bearer local-model']);
     }finally{await new Promise(resolve=>server.close(resolve));}
   });

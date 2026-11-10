@@ -490,10 +490,10 @@ test('only the original host writes catch-up briefs, from a bounded transcript, 
 
   const denied = await ctx.app.inject({method: 'GET', url: `/v1/sessions/${target.id}/brief-context`, headers: headers(teammate)});
   assert.equal(denied.statusCode, 403);
-  const forged = await ctx.app.inject({method: 'POST', url: `/v1/sessions/${target.id}/briefs`, headers: headers(teammate), payload: {requestId: randomUUID(), model: 'muse-wonder-1.0', text: 'Forged brief', throughSequence: 1}});
+  const forged = await ctx.app.inject({method: 'POST', url: `/v1/sessions/${target.id}/briefs`, headers: headers(teammate), payload: {requestId: randomUUID(), model: 'brief-model', text: 'Forged brief', throughSequence: 1}});
   assert.equal(forged.statusCode, 403);
 
-  const brief = {requestId: randomUUID(), model: 'muse-wonder-1.0', text: 'So far: a Safari-only login failure. Token sk-proj-ABCDEFGHIJKLMNOPQRSTUVWX0123 was mentioned.', throughSequence: body.throughSequence};
+  const brief = {requestId: randomUUID(), model: 'brief-model', text: 'So far: a Safari-only login failure. Token sk-proj-ABCDEFGHIJKLMNOPQRSTUVWX0123 was mentioned.', throughSequence: body.throughSequence};
   const posted = await ctx.app.inject({method: 'POST', url: `/v1/sessions/${target.id}/briefs`, headers: headers(owner), payload: brief});
   assert.equal(posted.statusCode, 200, posted.body);
   const retried = await ctx.app.inject({method: 'POST', url: `/v1/sessions/${target.id}/briefs`, headers: headers(owner), payload: brief});
@@ -503,7 +503,7 @@ test('only the original host writes catch-up briefs, from a bounded transcript, 
   assert.equal(seen.statusCode, 200, seen.body);
   const briefs = seen.json().events.filter((event: {type: string}) => event.type === 'brief.created');
   assert.equal(briefs.length, 1);
-  assert.equal(briefs[0].payload.model, 'muse-wonder-1.0');
+  assert.equal(briefs[0].payload.model, 'brief-model');
   assert.doesNotMatch(briefs[0].payload.text, /sk-proj-ABCDEFGHIJKLMNOPQRSTUVWX0123/);
 });
 

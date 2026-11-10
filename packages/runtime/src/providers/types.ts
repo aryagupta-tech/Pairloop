@@ -2,7 +2,7 @@ import type {LimitWindow} from './limits.js';
 import type {JsonValue} from '../policy.js';
 
 export interface ProviderCredentials {
-  kind: 'openai' | 'anthropic' | 'compatible' | 'chatgpt' | 'meta' | 'local';
+  kind: 'openai' | 'anthropic' | 'compatible' | 'chatgpt' | 'local';
   apiKey: string;
   baseUrl?: string;
   accountId?: string;

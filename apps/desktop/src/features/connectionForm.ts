@@ -7,7 +7,6 @@ import type { AddConnectionInput, ConnectionSummary } from '../bridge/inference'
 export type ApiProvider = AddConnectionInput['provider'];
 
 export const PROVIDERS: { id: ApiProvider; label: string; host: string; keyHint: string }[] = [
-  { id: 'meta', label: 'Meta Muse', host: 'api.meta.ai', keyHint: 'Meta Model API key' },
   { id: 'openai', label: 'OpenAI', host: 'api.openai.com', keyHint: 'sk-…' },
   { id: 'anthropic', label: 'Claude', host: 'api.anthropic.com', keyHint: 'sk-ant-…' },
   { id: 'kimi', label: 'Kimi', host: 'api.moonshot.ai', keyHint: 'sk-…' },
@@ -15,7 +14,7 @@ export const PROVIDERS: { id: ApiProvider; label: string; host: string; keyHint:
   { id: 'local', label: 'Local model', host: 'This computer', keyHint: 'Usually not needed' },
 ];
 
-/** Servers people run on their own computer, e.g. for Muse Glimmer (Meta's open-weights model). */
+/** Servers people run on their own computer for open-weights models. */
 export const LOCAL_PRESETS: { label: string; url: string }[] = [
   { label: 'Ollama', url: 'http://localhost:11434/v1' },
   { label: 'LM Studio', url: 'http://localhost:1234/v1' },

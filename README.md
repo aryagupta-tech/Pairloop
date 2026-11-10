@@ -2,9 +2,9 @@
 
 **One AI coding agent, shared by the whole team, in real time.**
 
-**[Watch the demo (2 min)](https://youtu.be/IdmKgjTp1Ec)** · **[Website](https://multai.si)** · **[Try it in the browser](https://app.multai.si)** · **[Android app](https://api.multai.si/app/android)** · **[Docs](docs/)**
+**[Website](https://multai.si)** · **[Try it in the browser](https://app.multai.si)** · **[Android app](https://api.multai.si/app/android)** · **[Docs](docs/)**
 
-![MultAI: a teammate's request waits for the host under a Muse Wonder catch-up brief, next to the live diff](docs/images/app.webp)
+![MultAI: a teammate's request waits for the host under a catch-up brief, next to the live diff](docs/images/app.webp)
 
 ## Why I built it
 
@@ -12,16 +12,14 @@ My dad was vibe coding his own website with an AI coding agent. He got stuck and
 
 **MultAI lets someone join the session itself.** They get a catch-up brief, see everything live, and direct the same agent, while the host approves what it does.
 
-Built for the **Meta Global AI Developer Hackathon** (Indie track, Build for Your World), on **Muse Spark**, **Muse Wonder** and **SAM 3.1** through the Meta Model API.
-
 ## What makes it different
 
 | | |
 |---|---|
 | **Join with a link** | A teammate joins from any browser, with no install and no API key. The host admits each person. |
-| **Catch up in seconds** | Muse Wonder writes a brief of the goal, what was tried, and who is waiting on what. |
-| **Point instead of explain** | Click the broken element on a screenshot and SAM 3.1 outlines its exact edges for the agent. |
-| **An agent that looks at its work** | `look_at_app` opens the app in a hidden browser, and SAM 3.1 gives the agent pixel boxes to check its own UI fix. |
+| **Catch up in seconds** | A catch-up brief covers the goal, what was tried, and who is waiting on what. |
+| **Point instead of explain** | Click or drag around the broken element on a screenshot, and the outline goes to the agent. |
+| **An agent that looks at its work** | `look_at_app` opens the app in a hidden browser so the agent can check its own UI fix. |
 | **The host stays in control** | The agent works in a private git worktree. File changes, commands and teammates' requests wait for the host. |
 | **Parallel agents** | `/split` runs up to four agents at once, each in its own worktree, and merges their work with git. |
 | **Approve from your phone** | Pair an Android phone, then send prompts, steer and approve steps. Every phone request is signed, and the desktop checks it again. |
@@ -33,7 +31,7 @@ Built for the **Meta Global AI Developer Hackathon** (Indie track, Build for You
    - By default the link works until the host revokes it; 7 days or 1 day can be chosen instead.
    - The invite dialog lists the active links, each with a Revoke button.
    - Someone admitted stays until they leave or the host removes them.
-3. **Muse Wonder writes a catch-up brief** for the newcomer automatically.
+3. **A catch-up brief** is written for the newcomer automatically, by the host's selected model.
 4. **Anyone can send directions** to the agent or talk to the team; a pasted screenshot goes to the agent too.
 5. **The host approves** file changes and commands from cards in the chat, or chooses an access level:
    - **Ask for approval**: everything waits for the host.
@@ -41,18 +39,15 @@ Built for the **Meta Global AI Developer Hackathon** (Indie track, Build for You
    - **Full access**: everything runs, after an explicit warning. It switches off when someone new joins.
 6. Everyone sees the same live timeline: messages, agent replies, tool activity, approvals and decisions.
 
-## How it uses Meta's models
+## Bring your own AI
 
-| Model | What it does in MultAI |
+The host connects once. Teammates never need a key: every model call runs on the host's machine with the host's connection.
+
+| Connection | |
 |---|---|
-| **Muse Spark 1.3** | The shared coding agent. It uses tool calls to read, write and run code in a private git worktree of the host's project (or an empty private folder), and every effect goes through the host's approval rules. `/split` runs up to four Muse Spark agents in parallel. |
-| **Muse Wonder 1.0** | Writes the **catch-up brief** when someone joins: a short chat-style summary of the goal, what was tried and fixed, decisions and who is waiting on what. It also drafts the **pull request** for the session's work, including who directed the agent. |
-| **SAM 3.1** | **Point at the problem:** a click on a screenshot becomes an exact outline of the broken element. **look_at_app:** the agent opens the app in a hidden browser, and SAM outlines and numbers what it checks. This lets the agent check its own UI fix instead of guessing. |
-| **Muse Spark (vision)** | Teammates paste a **screenshot of the bug**; the agent sees it alongside the instruction. |
-| **Muse Voice Transcribe 1.0** | Turns spoken instructions into text in the composer. |
-| **Muse Glimmer** (open weights) | Runs locally in Ollama or LM Studio, so neither the code nor the model leaves the machine. |
-
-The host connects once with a Meta Model API key. Teammates never need a key: every model call runs on the host's machine with the host's connection. Hosts can also connect OpenAI, a ChatGPT plan, Claude, Kimi or any compatible API.
+| **ChatGPT plan** | Sign in with your ChatGPT account and use your plan. |
+| **API key** | OpenAI, Claude, Kimi or any OpenAI-compatible API. |
+| **Local model** | A model served on your computer in Ollama or LM Studio, so neither the code nor the model leaves the machine. |
 
 ## How it fits together
 
@@ -94,7 +89,7 @@ Add a git repository as a project and start a chat in it. The agent never edits 
   - *Keep on branch* commits it to the session branch;
   - *Apply to my folder* copies it into your checkout as uncommitted edits, all or nothing, and refuses with the file names if your folder changed underneath;
   - *Discard* removes the worktree.
-- **Push & open PR.** Pushes the branch with your own git sign-in and opens the pull request (with `gh` if installed, otherwise GitHub's compare page). Muse Wonder writes the title and description, and you edit them first.
+- **Push & open PR.** Pushes the branch with your own git sign-in and opens the pull request (with `gh` if installed, otherwise GitHub's compare page). The selected model writes the title and description, and you edit them first.
 - **Terminal.** The host's own command line in the session's worktree, for tests and builds. Output stays on your computer until you share an excerpt to the chat.
 - **Undo a run.** MultAI snapshots the worktree before every run, so `/undo` (or *Undo the last run* in Changes) puts back exactly the files that run changed and leaves earlier work alone.
 - **Open in your editor.** The branch chip opens the worktree in VS Code, Cursor or Zed, or shows it in Finder.
@@ -112,11 +107,11 @@ Add a git repository as a project and start a chat in it. The agent never edits 
 - **Context meter and compaction.** A ring shows how full the agent's input was on the last run. `/compact` (or a click on the ring) summarizes the conversation so later runs start from the summary, and it's posted as a brief so teammates see what the agent remembers. Long chats compact automatically before they run out of room.
 - **Run on send.** Your own instructions start the agent right away; teammates' still wait for you. Switch it off in Settings.
 - **Steer while it works.** A message sent while the agent runs reaches it at its next step ("use cents, not floats"), from anyone in the session, without stopping the run.
-- **Point at the bug.** On an attached screenshot, choose *Point at the problem* and click the broken element: with a Meta connection, **SAM 3.1** finds its exact edges; otherwise drag a box around it. The outline is drawn into the screenshot, so any model sees exactly what you mean.
-- **The agent looks at the app.** With its `look_at_app` tool the agent opens a page of the project (an HTML file of the workspace, served read-only on this computer for that one look, or your running `localhost` dev server) in a hidden, sandboxed browser and sees a screenshot, along with the page text, console errors and failed requests. Ask it to find something ("Pay now button") and, with a Meta connection, **SAM 3.1** outlines and numbers every match and gives the agent exact pixel boxes, so it can check a layout fix instead of guessing. Everyone in the session sees a small copy of what the agent saw. Works with Muse, GPT and Claude models.
-- **Voice.** Click the microphone, say the instruction (or “agent 2: use cents”), and click again: the text lands in the composer to review before sending. A Meta connection transcribes with **Muse Voice Transcribe**, an OpenAI key with OpenAI's transcription; the audio goes to that provider only. Esc cancels.
+- **Point at the bug.** On an attached screenshot, choose *Point at the problem*, then click the broken element or drag a box around it. The outline is drawn into the screenshot, so any model sees exactly what you mean.
+- **The agent looks at the app.** With its `look_at_app` tool the agent opens a page of the project (an HTML file of the workspace, served read-only on this computer for that one look, or your running `localhost` dev server) in a hidden, sandboxed browser and sees a screenshot, along with the page text, console errors and failed requests. It can check a layout fix instead of guessing. Everyone in the session sees a small copy of what the agent saw. Works with GPT and Claude models.
+- **Voice.** Click the microphone, say the instruction (or “agent 2: use cents”), and click again: the text lands in the composer to review before sending. An OpenAI connection transcribes it; the audio goes to OpenAI only. Esc cancels.
 - **`@codebase`.** Finds the code most related to your request from a local search index of the project, and attaches it. The agent can search the same way with its `codebase_search` tool.
-- **Web search.** For Muse (Meta's built-in `web_search`), GPT (OpenAI or your ChatGPT plan) and Claude models, turn on *Allow web search* in the access menu: the provider runs the searches, the timeline shows each one, and replies cite their sources. Muse runs on Meta's Responses API for this.
+- **Web search.** For GPT (OpenAI or your ChatGPT plan) and Claude models, turn on *Allow web search* in the access menu: the provider runs the searches, the timeline shows each one, and replies cite their sources.
 
 </details>
 
@@ -148,7 +143,7 @@ Add a git repository as a project and start a chat in it. The agent never edits 
 <details>
 <summary><b>Parallel agents</b></summary>
 
-`/split <task>` in a project chat (Build mode) puts several agents on one task at once, with whichever model you've selected: Muse, GPT, Claude, Kimi or a compatible API.
+`/split <task>` in a project chat (Build mode) puts several agents on one task at once, with whichever model you've selected: GPT, Claude, Kimi, a compatible API or a local model.
 
 - **Plan.** The model splits the task into 2 to 4 parts that change separate files, and everyone sees the plan.
 - **Build.** Each part gets its own agent in its own git worktree, branched from the chat's current work, and they all run at the same time. A card in the conversation shows a column per agent with its latest step.
@@ -204,9 +199,9 @@ cost or productivity advantage over another product.
 [runner](benchmarks/control.mjs) and
 [raw results, source hashes and environment](benchmarks/results/control-2026-11-05.json).
 Separate [live acceptance on 3 November](docs/verification/release-2026-11-03.md)
-recorded one Muse Wonder checkout task recovering to pass **4/4 Node tests** and
-one Wonder → Spark handoff retaining **10 earlier steps**. Those are individual
-acceptance observations with human review, not a general task success rate.
+recorded one checkout task recovering to pass **4/4 Node tests** and one model
+handoff retaining **10 earlier steps**. Those are individual acceptance
+observations with human review, not a general task success rate.
 
 ## Compared with other coding-agent products
 
@@ -219,19 +214,19 @@ Documentation reviewed **5 November 2026**; this is a workflow comparison.
 | **[Claude Code](https://code.claude.com/docs/en/overview)** | Coding across terminal, IDE, desktop and browser; [Remote Control](https://code.claude.com/docs/en/remote-control) continues local sessions from a browser or phone. |
 | **[T3 Code](https://t3.codes/)** | Multiple coding-agent providers, model switching, per-thread branches and PR workflows, with desktop, web and mobile clients. |
 
-MultAI focuses on **a team directing one live agent**, with Muse Spark execution,
-Muse Wonder catch-up/PR drafting and SAM 3.1 visual grounding. We have not run a
+MultAI focuses on **a team directing one live agent**, with catch-up briefs,
+pull request drafts and an agent that checks the app it changes. We have not run a
 matched coding-task study against these products; omitted capabilities do not
 mean a competitor lacks them. [Comparison scope and sources](benchmarks/README.md#comparison-with-coding-agent-products).
 
-## Built during the hackathon
+## What's in this repository
 
-Everything in this repository was built during the hackathon: the first commit is from 29 October 2026, after building started on 26 October, and the full history is public. That includes:
+The first commit is from 29 October 2026, and the full history is public. The repository includes:
 
 - **Desktop app** (Electron + React) for macOS, with Google sign-in, HTTPS invitations, a sandboxed renderer and OS-encrypted credentials. Windows and Linux installers are built and smoke-tested in CI, but they aren't offered for download until they've been tried on real machines.
 - **Collaboration service** (Fastify + PostgreSQL), deployed at `https://api.multai.si` on AWS Lightsail with Supabase Postgres: sessions, admission and roles, ordered live events, decisions, host-only run leases and approvals.
-- **Host runtime**: provider adapters (Meta Model API, OpenAI, Claude, Kimi, ChatGPT plan, compatible APIs), a controlled workspace, exact approval descriptors and a durable effect journal so an interrupted action is never silently repeated.
-- **Meta features**: Muse Spark as the agent (and parallel agents with `/split`), Muse Wonder catch-up briefs and pull request drafts, SAM 3.1 point-at-the-problem and `look_at_app`, Muse Voice Transcribe, screenshot input, access levels and in-chat approvals.
+- **Host runtime**: provider adapters (OpenAI, Claude, Kimi, ChatGPT plan, compatible APIs and local models), a controlled workspace, exact approval descriptors and a durable effect journal so an interrupted action is never silently repeated.
+- **Agent features**: the shared agent and parallel agents with `/split`, catch-up briefs and pull request drafts, point-at-the-problem, `look_at_app`, voice input, screenshot input, access levels and in-chat approvals.
 - **Phone and browser**: the [browser companion](https://app.multai.si) and the signed Android app, with phone pairing and owner control.
 - **Website**: [multai.si](https://multai.si), with the macOS and Android downloads.
 - **Developer workflow**: per-chat git worktrees of your real project, live diff review, keep, apply or discard, push and open a PR, and a host terminal.
@@ -256,7 +251,7 @@ node node_modules/electron/install.js
 npm run dev --workspace @multai/desktop
 ~~~
 
-Sign in with Google, open **Settings → Models & accounts → Meta Muse Spark**, paste a key from [dev.meta.ai](https://dev.meta.ai), start a chat and choose **Run instruction**. Invitations use HTTPS links to the browser companion. Release builds talk to `https://api.multai.si` and use `multai://auth/callback` for native sign-in; development builds use the local service and `multai-dev://auth/callback`.
+Sign in with Google, open **Settings → Models & accounts**, sign in with ChatGPT or paste an API key, start a chat and choose **Run instruction**. Invitations use HTTPS links to the browser companion. Release builds talk to `https://api.multai.si` and use `multai://auth/callback` for native sign-in; development builds use the local service and `multai-dev://auth/callback`.
 
 ## Tests
 

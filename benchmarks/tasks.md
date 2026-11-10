@@ -2,7 +2,7 @@
 
 Fixed set of real repo tasks for Benchmark §5. No retries, no human help
 mid-run. Failures stay in the report. Status: defined 29 Oct 2026, not yet
-run end-to-end (needs a live Muse Spark 1.3 connection in the desktop app).
+run end-to-end (needs a live model connection in the desktop app).
 
 | # | Task | Pass check |
 |---|---|---|

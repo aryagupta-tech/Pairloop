@@ -48,12 +48,12 @@ export function setEffort(effort:Effort):void {
 }
 
 /**
- * Web search is the provider's own (GPT through OpenAI or the ChatGPT plan, and Claude); Muse and other
- * Chat Completions models don't offer it. Off unless the host turns it on for a chat; remembered per device.
+ * Web search is the provider's own (GPT through OpenAI or the ChatGPT plan, and Claude); Chat Completions
+ * models don't offer it. Off unless the host turns it on for a chat; remembered per device.
  */
 export function webSearchSupported():boolean {
   const connection=getSelectedConnection();
-  return Boolean(connection&&['meta','openai','chatgpt','anthropic'].includes(connection.provider));
+  return Boolean(connection&&['openai','chatgpt','anthropic'].includes(connection.provider));
 }
 const webSearchKey=(user:string|null)=>`multai.web-search.v1:${user??'signed-out'}`;
 function storedWebSearch():Record<string,boolean>{

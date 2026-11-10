@@ -24,7 +24,7 @@ export function isPublicAddress(input: string): boolean {
     !/^2001:(?:db8|0):/u.test(address) && !address.startsWith('2002:');
 }
 
-/** A model served on this computer (Ollama, LM Studio, Muse Glimmer): http or https on loopback, any port. */
+/** A model served on this computer (Ollama, LM Studio): http or https on loopback, any port. */
 export function validateLocalUrl(input: string): string {
   let url: URL;
   try {url = new URL(input);} catch {throw new ConnectionError('invalid_provider_url', 'Enter a full local address, like http://localhost:11434/v1.');}

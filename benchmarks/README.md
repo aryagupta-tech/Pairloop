@@ -90,13 +90,12 @@ machine, filesystem and background activity.
 The local measurements show bounded control overhead and the behavior of the
 specified authority/replay cases. They do **not** measure coding-task quality,
 browser-to-desktop network latency, human catch-up time, multi-user productivity,
-SAM detection accuracy, parallel-agent speedup, or performance against Codex,
+parallel-agent speedup, or performance against Codex,
 Claude Code or T3 Code.
 
 Separate [3 November live acceptance](../docs/verification/release-2026-11-03.md)
-recorded one Muse Wonder checkout task recovering from a failed command and
-passing four actual Node tests, and one Wonder → Spark handoff that preserved
-10 earlier steps. Those are dated, single-scenario observations with host review
+recorded one checkout task recovering from a failed command and passing four
+actual Node tests, and one model handoff that preserved 10 earlier steps. Those are dated, single-scenario observations with host review
 and follow-up instructions, not a no-human-help coding benchmark or a general
 success rate. The [proposed ten-task suite](tasks.md) has not been executed as
 a comparative benchmark.
@@ -115,8 +114,8 @@ component benchmark, and an omitted capability must not be read as unsupported.
 | **Claude Code** | A coding agent across terminal, IDE, desktop and browser. Remote Control connects browser/mobile clients to a local session and synchronizes messages and progress across surfaces. [Overview](https://code.claude.com/docs/en/overview), [Remote Control](https://code.claude.com/docs/en/remote-control). |
 | **T3 Code** | A control plane for multiple existing coding-agent providers, with mid-thread model switching, per-thread branches, diff/PR workflows and desktop, web and mobile clients. [Product](https://t3.codes/), [installation and providers](https://github.com/pingdotgg/t3code/blob/main/docs/user/install.md). |
 
-MultAI targets a team working inside one live agent session, with Muse Spark for
-execution, Muse Wonder for catch-up/PR drafting and SAM 3.1 for visual grounding.
+MultAI targets a team working inside one live agent session, with catch-up
+briefs, pull request drafts and an agent that checks the app it changes.
 The current evidence does not establish that it writes better code, finishes
 faster or costs less than the products above. Such a claim needs a matched task
 set, pinned models/versions, equivalent context and permissions, explicit human

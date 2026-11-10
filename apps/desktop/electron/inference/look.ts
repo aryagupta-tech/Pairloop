@@ -1,12 +1,10 @@
 // "Look at the app": the agent opens a page of the project in a hidden, sandboxed browser window, takes a
 // screenshot and sees it. A page is either an HTML file of the workspace, served read-only from loopback for
-// the one look, or a server the host already runs on this computer. SAM 3.1 can outline what the agent asks
-// to find, so it gets exact pixel bounds instead of guessing from the picture.
+// the one look, or a server the host already runs on this computer.
 import {randomUUID} from 'node:crypto';
 import {createServer,type Server} from 'node:http';
 import {readFile,realpath,stat} from 'node:fs/promises';
 import path from 'node:path';
-import type {Box} from './segment';
 
 export class LookError extends Error {
   constructor(readonly code:string, message:string) {super(message); this.name = 'LookError';}
@@ -78,12 +76,9 @@ export interface Shot {
   title:string; url:string; text:string;
   viewport:{width:number; height:number};
   consoleErrors:string[]; failedRequests:string[];
-  found?:{query:string; boxes:Box[]};
 }
 export interface LookInput {
-  root:string; page:string; find?:string;
-  /** Finds what was asked for on a PNG data URL of the page; absent without a Meta connection. */
-  locate?:(png:string, query:string, signal:AbortSignal)=>Promise<Box[]>;
+  root:string; page:string;
   signal:AbortSignal;
 }
 export type LookAtPage = (input:LookInput)=>Promise<Shot>;
@@ -97,25 +92,9 @@ export function fitJpeg(encode:(width:number, quality:number)=>Buffer, maxChars:
   throw new LookError('LOOK_TOO_LARGE', 'The screenshot couldn’t be made small enough to share.');
 }
 
-/** Outlines numbered boxes on top of the page, in viewport pixels. */
-export const outlineScript = (boxes:Box[]) => `(() => {
-  const layer = document.createElement('div');
-  layer.setAttribute('data-multai-outline', '');
-  layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647';
-  for (const [index, box] of ${JSON.stringify(boxes)}.entries()) {
-    const mark = document.createElement('div');
-    mark.style.cssText = 'position:absolute;box-sizing:border-box;border:5px solid #e34b51;background:rgba(227,75,81,.14);border-radius:4px;left:' + box.x1 + 'px;top:' + box.y1 + 'px;width:' + (box.x2 - box.x1 + 1) + 'px;height:' + (box.y2 - box.y1 + 1) + 'px';
-    const label = document.createElement('span');
-    label.textContent = String(index + 1);
-    label.style.cssText = 'position:absolute;left:-5px;top:-27px;background:#e34b51;color:#fff;font:700 15px/22px system-ui;padding:0 8px;border-radius:4px';
-    mark.appendChild(label); layer.appendChild(mark);
-  }
-  document.documentElement.appendChild(layer);
-})()`;
-
 /** Electron's hidden-window capture. Kept out of the pure helpers above so they can be unit tested. */
 export function electronLook():LookAtPage {
-  return async ({root, page, find, locate, signal}) => {
+  return async ({root, page, signal}) => {
     const {BrowserWindow, session} = await import('electron');
     const direct = loopbackUrl(page.trim());
     const served = direct ? null : await serveWorkspace(root);
@@ -166,19 +145,8 @@ export function electronLook():LookAtPage {
       signal.throwIfAborted();
       const info = await contents.executeJavaScript('({title: document.title, text: (document.body ? document.body.innerText : "").replace(/\\s+\\n/g, "\\n").slice(0, 3000), width: innerWidth, height: innerHeight})', true) as {title:string; text:string; width:number; height:number};
       let shot = await contents.capturePage();
-      // Screenshot pixels are the page's own CSS pixels, so SAM's boxes can be drawn back onto the page.
+      // Screenshot pixels match the page's own CSS pixels.
       if (shot.getSize().width !== info.width) shot = shot.resize({width: info.width, height: info.height});
-      let found:Shot['found'];
-      if (find && locate) {
-        const boxes = (await locate(shot.toDataURL(), find, signal)).slice(0, 8);
-        found = {query: find, boxes};
-        if (boxes.length) {
-          await contents.executeJavaScript(outlineScript(boxes), true);
-          await new Promise(resolve => setTimeout(resolve, 150));
-          shot = await contents.capturePage();
-          if (shot.getSize().width !== info.width) shot = shot.resize({width: info.width, height: info.height});
-        }
-      }
       const encode = (width:number, quality:number) => (width >= info.width ? shot : shot.resize({width, quality: 'good'})).toJPEG(quality);
       const notes = blocked.size ? [`Blocked requests to ${[...blocked].slice(0, 5).join(', ')}: a looked-at page may only call this computer.`] : [];
       return {
@@ -186,7 +154,6 @@ export function electronLook():LookAtPage {
         thumbnail: fitJpeg(encode, 13_000, [560, 480, 400, 320], [55, 40]),
         title: info.title.slice(0, 200), url: direct ? target.href : target.pathname, text: info.text,
         viewport: {width: info.width, height: info.height}, consoleErrors: errors, failedRequests: [...failed, ...notes],
-        ...(found ? {found} : {}),
       };
     } finally {
       signal.removeEventListener('abort', abort);

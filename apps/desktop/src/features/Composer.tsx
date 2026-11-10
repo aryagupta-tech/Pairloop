@@ -21,7 +21,7 @@ import { MarkProblem } from './MarkProblem';
 import { AttachmentQueue, composeAttachmentText, MAX_ATTACHMENTS, readTextAttachments, TEXT_FILE_ACCEPT } from './attachments';
 import './composer.css';
 
-/** Record a voice instruction; the host's Meta or OpenAI connection turns it into text in the draft. */
+/** Record a voice instruction; the host's OpenAI connection turns it into text in the draft. */
 function VoiceButton({ draftKey, disabled }: { draftKey: string; disabled: boolean }) {
   const recording = useVoice((s) => s.recording === draftKey);
   const starting = useVoice((s) => s.starting === draftKey);

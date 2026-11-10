@@ -170,8 +170,8 @@ describe('execution event projection',()=>{
     expect(d.timeline.filter(item=>item.type==='system').map(item=>item.type==='system'?item.text:'')).toEqual(['Running “python3 test_app.py” is waiting for the host’s approval.','A change to app.py is waiting for the host’s approval.']);
   });
   test('shows a catch-up brief as its own card and skips a malformed one',()=>{
-    const d=project([ev(1,'brief.created',me.id,{requestId:'r',text:'**Goal** Fix login',model:'muse-wonder-1.0',throughSequence:0}),ev(2,'brief.created',me.id,{model:'muse-wonder-1.0'})]);
-    expect(d.timeline.filter(item=>item.type==='brief')).toEqual([expect.objectContaining({type:'brief',text:'**Goal** Fix login',model:'muse-wonder-1.0'})]);
+    const d=project([ev(1,'brief.created',me.id,{requestId:'r',text:'**Goal** Fix login',model:'brief-model',throughSequence:0}),ev(2,'brief.created',me.id,{model:'brief-model'})]);
+    expect(d.timeline.filter(item=>item.type==='brief')).toEqual([expect.objectContaining({type:'brief',text:'**Goal** Fix login',model:'brief-model'})]);
   });
   test('keeps token usage out of the conversation and bounds shared activity summaries',()=>{
     const d=project([ev(1,'usage.reported',me.id,{}),ev(2,'usage.reported',me.id,{usage:{inputTokens:12}}),ev(3,'activity.completed',me.id,{tool:'read_file',summary:'Read a selected file',output:'x'.repeat(40000),exitCode:0})]);

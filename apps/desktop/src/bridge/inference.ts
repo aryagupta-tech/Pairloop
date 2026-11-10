@@ -1,6 +1,6 @@
 import type {Result} from './contract';
 
-export type InferenceProvider = 'meta' | 'openai' | 'anthropic' | 'kimi' | 'compatible' | 'local' | 'chatgpt';
+export type InferenceProvider = 'openai' | 'anthropic' | 'kimi' | 'compatible' | 'local' | 'chatgpt';
 export interface ConnectionSummary {
   id: string;
   name: string;

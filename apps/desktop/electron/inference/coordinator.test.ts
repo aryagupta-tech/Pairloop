@@ -637,22 +637,20 @@ describe('team verification uses actual host checks and a separate read-only rev
   });
 
 
-  test('the agent looks at the app: a screenshot for the model, SAM boxes from the Meta connection, a small copy for the team', async () => {
+  test('the agent looks at the app: a screenshot for the model and a small copy for the team', async () => {
     const image = `data:image/jpeg;base64,${'A'.repeat(4000)}`, thumbnail = `data:image/jpeg;base64,${'B'.repeat(400)}`;
     const looks: LookInput[] = [];
     const look = vi.fn(async (input: LookInput): Promise<Shot> => {
       looks.push(input);
-      const boxes = input.locate ? await input.locate('data:image/png;base64,AAAA', input.find!, input.signal) : [];
-      return {image, thumbnail, title: 'Shop', url: '/index.html', text: 'Cart total $10', viewport: {width: 1280, height: 800}, consoleErrors: ['Uncaught TypeError: x is undefined (/cart.js:3)'], failedRequests: [], ...(input.find ? {found: {query: input.find, boxes}} : {})};
+      return {image, thumbnail, title: 'Shop', url: '/index.html', text: 'Cart total $10', viewport: {width: 1280, height: 800}, consoleErrors: ['Uncaught TypeError: x is undefined (/cart.js:3)'], failedRequests: []};
     });
-    const meta = {id: randomUUID(), name: 'Meta', provider: 'meta' as const, status: 'ready' as const, baseUrl: ''};
     const x = await fixture({look});
-    Object.assign(x.connections, {list: vi.fn(async () => [meta])});
-    const sam = vi.spyOn(await import('./segment'), 'segmentConcept').mockResolvedValue([{x1: 10, y1: 20, x2: 109, y2: 59}]);
     const seen: {result: unknown; images: string[] | undefined}[] = [];
     runtime.run.mockImplementationOnce(async (options: RunAgentOptions) => {
-      expect(options.tools?.some(tool => tool.name === 'look_at_app')).toBe(true);
-      for (const [id, args] of [['call_look', {page: 'index.html', find: 'checkout button'}], ['call_plain', {page: 'index.html', find: null}], ['call_word', {page: 'index.html', find: 'null'}]] as const) {
+      const tool = options.tools?.find(item => item.name === 'look_at_app');
+      expect(tool?.parameters).toMatchObject({required: ['page']});
+      // An older prompt may still send find; it is ignored.
+      for (const [id, args] of [['call_look', {page: 'index.html'}], ['call_old', {page: 'index.html', find: 'checkout button'}]] as const) {
         const result = await options.executeTool!({id, name: 'look_at_app', arguments: args} as ToolCall, options.signal);
         seen.push({result, images: options.takeToolImages?.(id)});
       }
@@ -661,16 +659,14 @@ describe('team verification uses actual host checks and a separate read-only rev
     });
     await x.host.run(x.input); await x.terminal();
     expect(x.changes.at(-1)?.status).toBe('completed');
-    expect(looks[0]).toMatchObject({page: 'index.html', find: 'checkout button', root: await x.workspace()});
-    expect(sam).toHaveBeenCalledWith(x.credentials, 'data:image/png;base64,AAAA', 'checkout button', publicProviderFetch, expect.any(AbortSignal));
-    expect(looks[1]!.find).toBeUndefined();
-    expect(looks[2]!.find).toBeUndefined(); // the word "null" means nothing to find
+    expect(looks[0]).toEqual({page: 'index.html', root: await x.workspace(), signal: expect.any(AbortSignal)});
+    expect(looks[1]).toEqual({page: 'index.html', root: await x.workspace(), signal: expect.any(AbortSignal)});
     expect(seen[0]!.images).toEqual([image]);
-    expect(seen[0]!.result).toMatchObject({title: 'Shop', found: {query: 'checkout button', matches: [{number: 1, x: 10, y: 20, width: 100, height: 40}]}});
+    expect(seen[0]!.result).toMatchObject({title: 'Shop', page: '/index.html'});
+    expect(seen[0]!.result).not.toHaveProperty('found');
     const events = x.requests.filter(request => request.route.endsWith('/events') && (request.body?.payload as {tool?: string})?.tool === 'look_at_app').map(request => request.body as {type: string; payload: Record<string, unknown>});
-    expect(events).toHaveLength(3);
-    expect(events[2]!.payload.summary).toBe('Looked at /index.html');
-    expect(events[0]!.payload).toMatchObject({summary: 'Looked at /index.html · SAM 3.1 found 1 “checkout button”', image: thumbnail, matches: 1});
+    expect(events).toHaveLength(2);
+    expect(events[0]!.payload).toMatchObject({summary: 'Looked at /index.html', image: thumbnail});
     expect(events[0]!.payload.detail).toMatch(/Console error: Uncaught TypeError/u);
     // The full screenshot never leaves this computer except to the model.
     expect(JSON.stringify(x.requests)).not.toContain(image);

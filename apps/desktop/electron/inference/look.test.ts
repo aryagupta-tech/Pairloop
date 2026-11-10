@@ -2,7 +2,7 @@ import {mkdtemp,mkdir,realpath,rm,symlink,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterEach,describe,expect,it} from 'vitest';
-import {fitJpeg,loopbackUrl,outlineScript,privatePath,serveWorkspace,servedFile} from './look';
+import {fitJpeg,loopbackUrl,privatePath,serveWorkspace,servedFile} from './look';
 
 const cleanup:(()=>Promise<void>)[]=[];
 afterEach(async()=>{for(const close of cleanup.splice(0))await close();});
@@ -69,9 +69,4 @@ describe('looking at the app',()=>{
     expect(()=>fitJpeg(()=>Buffer.alloc(100_000),1000,[320],[40])).toThrow(/small enough/u);
   });
 
-  it('outlines boxes from numbers only',()=>{
-    const script=outlineScript([{x1:10,y1:20,x2:109,y2:59}]);
-    expect(script).toContain('[{"x1":10,"y1":20,"x2":109,"y2":59}]');
-    expect(()=>new Function(script)).not.toThrow();
-  });
 });

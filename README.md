@@ -1,16 +1,16 @@
-# MultAI
+# Pairloop
 
 **One AI coding agent, shared by the whole team, in real time.**
 
-**[Website](https://multai.si)** · **[Try it in the browser](https://app.multai.si)** · **[Android app](https://api.multai.si/app/android)** · **[Docs](docs/)**
+**[Run it locally](#run-it-locally)** · **[Android app](apps/mobile/README.md)** · **[Docs](docs/)**
 
-![MultAI: a teammate's request waits for the host under a catch-up brief, next to the live diff](docs/images/app.webp)
+![Pairloop: a teammate's request waits for the host under a catch-up brief, next to the live diff](docs/images/app.webp)
 
 ## Why I built it
 
 My dad was vibe coding his own website with an AI coding agent. He got stuck and asked me for help, and there was no way for me to join his session. All I could do was ask for screenshots, have him copy-paste errors, and guess what the agent had already tried.
 
-**MultAI lets someone join the session itself.** They get a catch-up brief, see everything live, and direct the same agent, while the host approves what it does.
+**Pairloop lets someone join the session itself.** They get a catch-up brief, see everything live, and direct the same agent, while the host approves what it does.
 
 ## What makes it different
 
@@ -27,7 +27,7 @@ My dad was vibe coding his own website with an AI coding agent. He got stuck and
 ## What happens in a session
 
 1. **Host starts a chat** and gives the agent a task (Plan mode to agree first, Build mode to make changes).
-2. **Invites a teammate** with an HTTPS link. They can join in a browser without installing MultAI; the host admits them as collaborator or viewer.
+2. **Invites a teammate** with an HTTPS link. They can join in a browser without installing Pairloop; the host admits them as collaborator or viewer.
    - By default the link works until the host revokes it; 7 days or 1 day can be chosen instead.
    - The invite dialog lists the active links, each with a Revoke button.
    - Someone admitted stays until they leave or the host removes them.
@@ -54,11 +54,11 @@ The host connects once. Teammates never need a key: every model call runs on the
 ```mermaid
 flowchart LR
   subgraph Host["Host's computer"]
-    A["MultAI desktop app"] --> B["Agent in a private git worktree"]
+    A["Pairloop desktop app"] --> B["Agent in a private git worktree"]
     A --> C["Model connection and keys"]
   end
-  A <-->|"shared conversation and decisions"| S["Collaboration service<br/>api.multai.si"]
-  S <--> T["Teammate in a browser<br/>app.multai.si"]
+  A <-->|"shared conversation and decisions"| S["Collaboration service"]
+  S <--> T["Teammate in a browser"]
   S <-->|"signed requests"| P["Owner's Android phone"]
 ```
 
@@ -68,11 +68,9 @@ The service relays the shared conversation and decisions. Code, keys, the termin
 
 | | |
 |---|---|
-| **macOS** (Apple silicon) | [Download from multai.si](https://multai.si) |
-| **Android** | [Signed APK](https://api.multai.si/app/android) ([installation details](apps/mobile/README.md)) |
-| **Browser** | [app.multai.si](https://app.multai.si): join a session with no install |
-
-To build it yourself, see [Run it locally](#run-it-locally).
+| **macOS** (Apple silicon) | Build the desktop app: [Run it locally](#run-it-locally) |
+| **Android** | Signed APK ([installation details](apps/mobile/README.md)) |
+| **Browser** | The browser companion: join a session with no install |
 
 ## Features in detail
 
@@ -91,7 +89,7 @@ Add a git repository as a project and start a chat in it. The agent never edits 
   - *Discard* removes the worktree.
 - **Push & open PR.** Pushes the branch with your own git sign-in and opens the pull request (with `gh` if installed, otherwise GitHub's compare page). The selected model writes the title and description, and you edit them first.
 - **Terminal.** The host's own command line in the session's worktree, for tests and builds. Output stays on your computer until you share an excerpt to the chat.
-- **Undo a run.** MultAI snapshots the worktree before every run, so `/undo` (or *Undo the last run* in Changes) puts back exactly the files that run changed and leaves earlier work alone.
+- **Undo a run.** Pairloop snapshots the worktree before every run, so `/undo` (or *Undo the last run* in Changes) puts back exactly the files that run changed and leaves earlier work alone.
 - **Open in your editor.** The branch chip opens the worktree in VS Code, Cursor or Zed, or shows it in Finder.
 
 </details>
@@ -130,7 +128,7 @@ Add a git repository as a project and start a chat in it. The agent never edits 
 <details>
 <summary><b>On your phone</b></summary>
 
-- **[Browser companion](https://app.multai.si)** (Android Chrome, iPhone Safari, add to home screen) and a **[signed Android APK](https://api.multai.si/app/android)** ([installation details](apps/mobile/README.md)). Sign in to follow your sessions: live activity, catch-up briefs, people, messages, requirements and evidence reviews, and marking a problem on a shared screenshot. Guests can use review links in it too.
+- **Browser companion** (Android Chrome, iPhone Safari, add to home screen) and a **signed Android APK** ([installation details](apps/mobile/README.md)). Sign in to follow your sessions: live activity, catch-up briefs, people, messages, requirements and evidence reviews, and marking a problem on a shared screenshot. Guests can use review links in it too.
 - **Owner control.** In **Settings → Paired phones** the desktop shows a one-use QR code; you confirm the phone when both screens show the same six digits. The phone can then start a pending instruction you pick, stop, steer, approve or reject the exact waiting action, and resolve conflicting directions. Each request is signed by the phone, checked by the service and checked again by the desktop, which does it with its own authority and acknowledges it. The phone never gets the desktop's sign-in, files, terminal or model keys; signing in alone never grants this.
 
 - **New prompts from the phone.** Signed in with the same Google account as the desktop, the owner screen has a message box: a new instruction joins the queue already selected, so one tap starts it (or steers it into the running agent).
@@ -158,7 +156,7 @@ Add a git repository as a project and start a chat in it. The agent never edits 
 <summary><b>Tools, presence and replays</b></summary>
 
 - **MCP tools.** Add MCP servers that run on your computer in *Settings → Tools (MCP)*. Their tools are offered to the agent in Build mode, and every call waits for your approval. Server settings and tokens are stored encrypted; a repository can't add servers.
-- **Unread and limits at a glance.** The team chat icon counts unread messages. In the sidebar, a ring shows the usage limits your model provider reports (a ChatGPT plan's 5-hour and weekly windows, an API key's per-minute budget) and the open chat's context, and a blue download button appears when a newer MultAI is published.
+- **Unread and limits at a glance.** The team chat icon counts unread messages. In the sidebar, a ring shows the usage limits your model provider reports (a ChatGPT plan's 5-hour and weekly windows, an API key's per-minute budget) and the open chat's context, and a blue download button appears when a newer Pairloop is published.
 - **Live presence.** See who's online, who's typing, and which file each teammate is looking at in Changes.
 - **Watch links.** *Share a watch link…* in a chat's menu creates a read-only link (1 to 30 days, revocable) that anyone can open in a browser, no app or account needed: while the session is going they watch it live (new messages, agent replies and steps arrive every few seconds, with a badge while the agent works), and afterwards they can play it back step by step. Screenshots, commands and account details are left out.
 
@@ -209,12 +207,12 @@ Documentation reviewed **5 November 2026**; this is a workflow comparison.
 
 | Product | Documented workflow |
 |---|---|
-| **MultAI** | Host-local coding, worktrees and approvals; several people share one agent session with admission roles, attributed directions, catch-up briefs, conflict review, browser participation and paired phone control. |
+| **Pairloop** | Host-local coding, worktrees and approvals; several people share one agent session with admission roles, attributed directions, catch-up briefs, conflict review, browser participation and paired phone control. |
 | **[Codex](https://developers.openai.com/blog/mastering-codex-remote-for-engineering)** | Connected-host engineering work, worktrees, steering, code review and remote approval decisions through ChatGPT mobile. |
 | **[Claude Code](https://code.claude.com/docs/en/overview)** | Coding across terminal, IDE, desktop and browser; [Remote Control](https://code.claude.com/docs/en/remote-control) continues local sessions from a browser or phone. |
 | **[T3 Code](https://t3.codes/)** | Multiple coding-agent providers, model switching, per-thread branches and PR workflows, with desktop, web and mobile clients. |
 
-MultAI focuses on **a team directing one live agent**, with catch-up briefs,
+Pairloop focuses on **a team directing one live agent**, with catch-up briefs,
 pull request drafts and an agent that checks the app it changes. We have not run a
 matched coding-task study against these products; omitted capabilities do not
 mean a competitor lacks them. [Comparison scope and sources](benchmarks/README.md#comparison-with-coding-agent-products).
@@ -224,11 +222,11 @@ mean a competitor lacks them. [Comparison scope and sources](benchmarks/README.m
 The first commit is from 29 October 2026, and the full history is public. The repository includes:
 
 - **Desktop app** (Electron + React) for macOS, with Google sign-in, HTTPS invitations, a sandboxed renderer and OS-encrypted credentials. Windows and Linux installers are built and smoke-tested in CI, but they aren't offered for download until they've been tried on real machines.
-- **Collaboration service** (Fastify + PostgreSQL), deployed at `https://api.multai.si` on AWS Lightsail with Supabase Postgres: sessions, admission and roles, ordered live events, decisions, host-only run leases and approvals.
+- **Collaboration service** (Fastify + PostgreSQL), deployed on AWS Lightsail with Supabase Postgres: sessions, admission and roles, ordered live events, decisions, host-only run leases and approvals.
 - **Host runtime**: provider adapters (OpenAI, Claude, Kimi, ChatGPT plan, compatible APIs and local models), a controlled workspace, exact approval descriptors and a durable effect journal so an interrupted action is never silently repeated.
 - **Agent features**: the shared agent and parallel agents with `/split`, catch-up briefs and pull request drafts, point-at-the-problem, `look_at_app`, voice input, screenshot input, access levels and in-chat approvals.
-- **Phone and browser**: the [browser companion](https://app.multai.si) and the signed Android app, with phone pairing and owner control.
-- **Website**: [multai.si](https://multai.si), with the macOS and Android downloads.
+- **Phone and browser**: the browser companion and the signed Android app, with phone pairing and owner control.
+- **Website**, with the macOS and Android downloads.
 - **Developer workflow**: per-chat git worktrees of your real project, live diff review, keep, apply or discard, push and open a PR, and a host terminal.
 - **Cross-platform CI**: Windows (NSIS installer) and Linux (AppImage, .deb, .tar.gz) builds installed and tested on every push.
 
@@ -251,7 +249,7 @@ node node_modules/electron/install.js
 npm run dev --workspace @multai/desktop
 ~~~
 
-Sign in with Google, open **Settings → Models & accounts**, sign in with ChatGPT or paste an API key, start a chat and choose **Run instruction**. Invitations use HTTPS links to the browser companion. Release builds talk to `https://api.multai.si` and use `multai://auth/callback` for native sign-in; development builds use the local service and `multai-dev://auth/callback`.
+Sign in with Google, open **Settings → Models & accounts**, sign in with ChatGPT or paste an API key, start a chat and choose **Run instruction**. Invitations use HTTPS links to the browser companion. Release builds talk to the hosted collaboration service and use `multai://auth/callback` for native sign-in; development builds use the local service and `multai-dev://auth/callback`.
 
 ## Tests
 

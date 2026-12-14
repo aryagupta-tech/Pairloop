@@ -6,8 +6,8 @@ import path from 'node:path';
 const [releases,properties,companion]=process.argv.slice(2);
 if(!releases||!properties||!companion)throw new Error('Expected release directory, version.properties and companion directory.');
 const version=Object.fromEntries((await readFile(properties,'utf8')).trim().split('\n').map(line=>line.split('=')));
-const file=`multai-companion-${version.versionName}.apk`;
-if(!/^multai-companion-\d+\.\d+\.\d+\.apk$/u.test(file))throw new Error('Invalid Android release version.');
+const file=`pairloop-companion-${version.versionName}.apk`;
+if(!/^pairloop-companion-\d+\.\d+\.\d+\.apk$/u.test(file))throw new Error('Invalid Android release version.');
 const manifest=JSON.parse(await readFile(path.join(releases,`${file}.json`),'utf8'));
 if(manifest.file!==file||manifest.applicationId!=='si.multai.companion'||manifest.service!=='https://api.multai.si'
   ||manifest.versionName!==version.versionName||manifest.versionCode!==Number(version.versionCode)

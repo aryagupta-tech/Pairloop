@@ -1,4 +1,4 @@
-package si.multai.companion;
+package si.pairloop.companion;
 
 import android.content.Context;
 import android.content.SharedPreferences;

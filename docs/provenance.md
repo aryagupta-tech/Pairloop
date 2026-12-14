@@ -1,6 +1,6 @@
 # Source and dependency provenance
 
-Verified 29 October 2026. Product requirements are preserved in [MultAI.md](MultAI.md), supplied by the owner. This iteration integrates the newly written frontend branch with the fresh backend; no historical application source, profiles, assets, migrations, secrets or endpoints were restored. The owner-selected MIT license from this new repository's main branch is preserved in [LICENSE](../LICENSE). Workspaces remain private npm packages to prevent accidental publication.
+Verified 29 October 2026. Product requirements are preserved in [Pairloop.md](Pairloop.md), supplied by the owner. This iteration integrates the newly written frontend branch with the fresh backend; no historical application source, profiles, assets, migrations, secrets or endpoints were restored. The owner-selected MIT license from this new repository's main branch is preserved in [LICENSE](../LICENSE). Workspaces remain private npm packages to prevent accidental publication.
 
 Current upstream documentation was checked before selecting the implementation:
 

@@ -120,7 +120,7 @@ interface Actions {
 }
 
 const PREFS_KEY = 'multai.prefs.v1';
-// Drafts are scoped to the account that wrote them (MultAI.md §4): a signed-out
+// Drafts are scoped to the account that wrote them (Pairloop.md §4): a signed-out
 // or different account never sees them, and sign-out preserves each account's own.
 export const draftStorageKey = (accountId: string | null): string =>
   `multai.drafts.v1:${accountId ?? 'signed-out'}`;

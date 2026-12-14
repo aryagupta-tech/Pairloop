@@ -1,6 +1,6 @@
 # Proposed AWS deployment · 29 October 2026
 
-**Prepared, not deployed.** No AWS resource, public listener, cloud credential, DNS record or image publication was created by this work. The implementation's product requirements require approval before provisioning: “Provision fresh resources only after the owner approves the target architecture and costs.” See [MultAI.md, section 19](MultAI.md#19-fresh-infrastructure-plan).
+**Prepared, not deployed.** No AWS resource, public listener, cloud credential, DNS record or image publication was created by this work. The implementation's product requirements require approval before provisioning: “Provision fresh resources only after the owner approves the target architecture and costs.” See [Pairloop.md, section 19](Pairloop.md#19-fresh-infrastructure-plan).
 
 ## Concrete small-instance proposal
 

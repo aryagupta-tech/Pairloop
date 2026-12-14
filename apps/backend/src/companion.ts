@@ -60,7 +60,7 @@ export async function registerCompanion(app: FastifyInstance, options: {director
     if(wanted==='android'){
       try{
         const manifest=JSON.parse(assets.get('downloads/latest.json')!.body.toString('utf8')) as {file?:unknown};
-        if(typeof manifest.file==='string'&&/^multai-companion-\d+\.\d+\.\d+\.apk$/u.test(manifest.file)&&assets.has(`downloads/${manifest.file}`)){
+        if(typeof manifest.file==='string'&&/^pairloop-companion-\d+\.\d+\.\d+\.apk$/u.test(manifest.file)&&assets.has(`downloads/${manifest.file}`)){
           return reply.header('Cache-Control','no-store').redirect(`/app/downloads/${manifest.file}`,302);
         }
       }catch{/* No approved Android artifact is installed. */}

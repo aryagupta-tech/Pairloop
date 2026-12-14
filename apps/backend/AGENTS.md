@@ -1,6 +1,6 @@
 # Backend implementation guidance
 
-Read the root README, docs/MultAI.md, and docs/backend-status.md before expanding scope. Implement fresh source; do not restore historical source, resources, credentials or deployment configuration.
+Read the root README, docs/Pairloop.md, and docs/backend-status.md before expanding scope. Implement fresh source; do not restore historical source, resources, credentials or deployment configuration.
 
 Keep changes for this backend task on the backend branch. When another task shares a checkout, use an isolated worktree and stage only the intended source files. Do not commit another task's frontend changes.
 

@@ -37,7 +37,7 @@ const properties = Object.fromEntries(readFileSync(path.join(root, 'version.prop
 const versionName = properties.versionName, versionCode = String(testVersion ?? properties.versionCode);
 const outDir = path.join(root, release ? 'release' : 'build-test');
 mkdirSync(outDir, {recursive: true});
-const name = release ? `multai-companion-${versionName}.apk` : `multai-companion-test-${versionName}-${versionCode}.apk`;
+const name = release ? `pairloop-companion-${versionName}.apk` : `pairloop-companion-test-${versionName}-${versionCode}.apk`;
 const target = path.join(outDir, name);
 copyFileSync(built, target);
 const apksigner = path.join(sdk, 'build-tools', '36.0.0', 'apksigner');

@@ -13,7 +13,7 @@ if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
 def multaiVersionCode = (project.findProperty('multaiTestVersionCode') ?: versionProps.getProperty('versionCode')).toString().toInteger()
 
 android {
-    namespace = "si.multai.companion"
+    namespace = "si.pairloop.companion"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "si.multai.companion"

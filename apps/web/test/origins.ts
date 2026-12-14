@@ -14,7 +14,7 @@ import {readConfig} from '../../backend/src/config.ts';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 const directory=await mkdtemp(path.join(tmpdir(),'multai-web-origins-'));
-const apkName='multai-companion-0.0.1.apk',apk=Buffer.from('Synthetic APK download fixture; never install.');
+const apkName='pairloop-companion-0.0.1.apk',apk=Buffer.from('Synthetic APK download fixture; never install.');
 await cp(path.join(here,'../dist'),directory,{recursive:true});
 await mkdir(path.join(directory,'downloads'));
 await writeFile(path.join(directory,'downloads',apkName),apk);

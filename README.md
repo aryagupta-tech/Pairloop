@@ -4,8 +4,6 @@
 
 **[Run it locally](#run-it-locally)** · **[Android app](apps/mobile/README.md)** · **[Docs](docs/)**
 
-![Pairloop: a teammate's request waits for the host under a catch-up brief, next to the live diff](docs/images/app.webp)
-
 ## Why I built it
 
 My dad was vibe coding his own website with an AI coding agent. He got stuck and asked me for help, and there was no way for me to join his session. All I could do was ask for screenshots, have him copy-paste errors, and guess what the agent had already tried.

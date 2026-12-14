@@ -106,7 +106,7 @@ function SkillsDialog({ sessionId, projectId }: { sessionId: string | null; proj
         </form>
       ) : (
         <div className="dialog-body">
-          <SkillGroup title="This project" empty="Add skills to the repository as .multai/skills/<name>/SKILL.md (or .claude/skills) so everyone working on it gets them." skills={project} />
+          <SkillGroup title="This project" empty="Add skills to the repository as .pairloop/skills/<name>/SKILL.md (or .claude/skills) so everyone working on it gets them." skills={project} />
           <SkillGroup title="Your skills" empty="Skills you create here work in every project on this computer." skills={personal}
             onEdit={(skill) => setEditing({ ...skill, isNew: false })}
             onDelete={(name) => void deleteSkill(name, scope)} />

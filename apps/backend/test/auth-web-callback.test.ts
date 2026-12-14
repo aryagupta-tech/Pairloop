@@ -13,7 +13,7 @@ const oidc: OidcClient = {
 };
 const modes = [
   {...testConfig, environment: 'test', publicOrigin: 'http://127.0.0.1:4310'},
-  {...testConfig, environment: 'production', publicOrigin: 'https://api.multai.test', desktopClientId: 'multai-desktop', desktopCallbackUri: 'multai://auth/callback'},
+  {...testConfig, environment: 'production', publicOrigin: 'https://api.pairloop.test', desktopClientId: 'pairloop-desktop', desktopCallbackUri: 'pairloop://auth/callback'},
 ] satisfies Config[];
 
 for (const mode of modes) {
@@ -21,13 +21,13 @@ for (const mode of modes) {
   test(`${mode.environment}: browser completion stays outside Android App Links; native completion is unchanged`, async t => {
     const ctx = await createTestContext({config, oidc}); t.after(() => ctx.close());
     const auth = new AuthService(ctx.db, config, oidc);
-    const headers = {host:new URL(config.publicOrigin).host,origin: config.publicOrigin, 'x-multai-client': 'web'};
+    const headers = {host:new URL(config.publicOrigin).host,origin: config.publicOrigin, 'x-pairloop-client': 'web'};
     const verifier = secret() + secret();
     const started = await ctx.app.inject({method: 'POST', url: '/v1/web/auth/start', headers, payload: {codeChallenge: pkceChallenge(verifier)}});
     assert.equal(started.statusCode, 200, started.body);
     const flow = (await ctx.db.query('SELECT desktop_callback_uri,desktop_client_id FROM oauth_flows WHERE id=$1', [started.json().flowId])).rows[0]!;
     assert.equal(flow.desktop_callback_uri, `${config.publicOrigin}/app/auth`);
-    assert.equal(flow.desktop_client_id, config.environment === 'production' ? 'multai-companion-web' : 'multai-companion-web-development');
+    assert.equal(flow.desktop_client_id, config.environment === 'production' ? 'pairloop-companion-web' : 'pairloop-companion-web-development');
     const state = new URL(started.json().authorizationUrl).searchParams.get('state')!;
     const completed = await ctx.app.inject({method: 'GET', url: `/v1/auth/google/callback?state=${state}&code=synthetic`});
     assert.equal(completed.statusCode, 303);
@@ -50,7 +50,7 @@ for (const mode of modes) {
 
     const android = await auth.start(pkceChallenge(verifier), 'android');
     const native = new URL(await auth.callback(new URL(android.authorizationUrl).searchParams.get('state')!, 'synthetic'));
-    assert.equal(native.protocol, mode.environment === 'production' ? 'multai-companion:' : 'multai-companion-dev:');
+    assert.equal(native.protocol, mode.environment === 'production' ? 'pairloop-companion:' : 'pairloop-companion-dev:');
     assert.equal(native.hostname, 'auth');
     assert.equal(native.pathname, '/callback');
     assert.equal(native.search, '');
@@ -83,14 +83,14 @@ for (const mode of modes) {
       await assert.rejects(auth.callback(new URL(started.authorizationUrl).searchParams.get('state')!, 'synthetic'), error => (error as {code?: string}).code === 'invalid_flow');
     }
     const started = await auth.start(pkceChallenge(secret() + secret()), 'web');
-    const otherClient = config.environment === 'production' ? 'multai-companion-web-development' : 'multai-companion-web';
-    await ctx.db.query('UPDATE oauth_flows SET desktop_client_id=$1,desktop_callback_uri=$2 WHERE id=$3', [otherClient, 'https://api.multai.test/app/auth', started.flowId]);
+    const otherClient = config.environment === 'production' ? 'pairloop-companion-web-development' : 'pairloop-companion-web';
+    await ctx.db.query('UPDATE oauth_flows SET desktop_client_id=$1,desktop_callback_uri=$2 WHERE id=$3', [otherClient, 'https://api.pairloop.test/app/auth', started.flowId]);
     await assert.rejects(auth.callback(new URL(started.authorizationUrl).searchParams.get('state')!, 'synthetic'), error => (error as {code?: string}).code === 'invalid_flow');
     const current = await auth.start(pkceChallenge(secret() + secret()), 'web');
     for (const suffix of ['/app/auth/', '/app/login', '/app/auth?next=https://foreign.invalid', '/app/auth#signin=bad']) {
       await assert.rejects(ctx.db.query('UPDATE oauth_flows SET desktop_callback_uri=$1 WHERE id=$2', [`${config.publicOrigin}${suffix}`, current.flowId]), error => (error as {code?: string}).code === '23514');
     }
-    const rejected = await ctx.app.inject({method: 'POST', url: '/v1/web/auth/start', headers: {host:new URL(config.publicOrigin).host,origin: config.publicOrigin, 'x-multai-client': 'web'}, payload: {codeChallenge: pkceChallenge(secret() + secret()), callbackUri: 'https://foreign.invalid/app/auth'}});
+    const rejected = await ctx.app.inject({method: 'POST', url: '/v1/web/auth/start', headers: {host:new URL(config.publicOrigin).host,origin: config.publicOrigin, 'x-pairloop-client': 'web'}, payload: {codeChallenge: pkceChallenge(secret() + secret()), callbackUri: 'https://foreign.invalid/app/auth'}});
     assert.equal(rejected.statusCode, 400, 'clients cannot choose a completion destination');
     assert.equal(signInClients(config).find(client => client.kind === 'web')!.callbackUri, `${config.publicOrigin}/app/auth`);
   });

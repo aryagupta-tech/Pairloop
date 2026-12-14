@@ -8,7 +8,7 @@ import {SecureConnectionStore, type Encryption} from './secure-store';
 import {isPublicAddress, loopbackFetch, publicProviderFetch, validateBaseUrl, validateLocalUrl} from './network';
 import {createServer} from 'node:http';
 
-vi.mock('electron', () => ({app:{getPath:()=>'/tmp/multai-synthetic-unused'}, safeStorage:{isEncryptionAvailable:()=>false,getSelectedStorageBackend:()=> 'basic_text'},shell:{openExternal:vi.fn()}}));
+vi.mock('electron', () => ({app:{getPath:()=>'/tmp/pairloop-synthetic-unused'}, safeStorage:{isEncryptionAvailable:()=>false,getSelectedStorageBackend:()=> 'basic_text'},shell:{openExternal:vi.fn()}}));
 const directories: string[] = [];
 afterEach(async () => {await Promise.all(directories.splice(0).map(directory => rm(directory,{recursive:true,force:true})));});
 const memory = () => {
@@ -103,7 +103,7 @@ describe('OS-encrypted connection storage', () => {
     return {available:()=>true,encrypt:value=>{const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv);const body=Buffer.concat([cipher.update(value,'utf8'),cipher.final()]);return Buffer.concat([iv,cipher.getAuthTag(),body]);},decrypt:value=>{const cipher=createDecipheriv('aes-256-gcm',key,value.subarray(0,12));cipher.setAuthTag(value.subarray(12,28));return Buffer.concat([cipher.update(value.subarray(28)),cipher.final()]).toString('utf8');}};
   }
   it('writes encrypted private bytes and rejects a swapped scope or unsafe path',async () => {
-    const directory=await mkdtemp(path.join(tmpdir(),'multai-inference-store-')); directories.push(directory);
+    const directory=await mkdtemp(path.join(tmpdir(),'pairloop-inference-store-')); directories.push(directory);
     const crypto=encryption();
     const store=new SecureConnectionStore('https://service.example\nalice',()=>({key:''}),crypto,directory);
     await store.save({key:'synthetic-private-key'});
@@ -119,7 +119,7 @@ describe('OS-encrypted connection storage', () => {
     expect(await readFile(target,'utf8')).toBe('untouched');
   });
   it('fails securely without an unlocked OS keyring and never writes a plaintext fallback',async () => {
-    const directory=await mkdtemp(path.join(tmpdir(),'multai-inference-store-')); directories.push(directory);
+    const directory=await mkdtemp(path.join(tmpdir(),'pairloop-inference-store-')); directories.push(directory);
     const unavailable:Encryption={available:()=>false,encrypt:()=>{throw new Error('Must not encrypt');},decrypt:()=>{throw new Error('Must not decrypt');}};
     const store=new SecureConnectionStore('https://service.example\nalice',()=>({key:''}),unavailable,directory);
     await expect(store.save({key:'synthetic-key'})).rejects.toHaveProperty('code','secure_storage_unavailable');

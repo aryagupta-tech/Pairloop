@@ -20,7 +20,7 @@ import {OwnerControlService,registerOwnerControlRoutes} from './owner-control.js
 import {registerCompanion} from './companion.js';
 
 /** The Android companion's stable application id, also published in assetlinks.json. */
-export const ANDROID_PACKAGE = 'si.multai.companion';
+export const ANDROID_PACKAGE = 'si.pairloop.companion';
 
 export interface AppOptions {
   db: Database;
@@ -87,7 +87,7 @@ export async function buildApp({db, config, oidc, logger = false}: AppOptions) {
   const identityConfigured = Boolean(config.googleClientId && config.googleClientSecret);
   // package.json sits one level above both src/ (development) and dist/ (the production image).
   const {version} = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {version: string};
-  const live = {service: 'multai-backend', version, developmentBuild: config.environment !== 'production', inferenceEnabled: true, executionLocation: 'original_host'};
+  const live = {service: 'pairloop-backend', version, developmentBuild: config.environment !== 'production', inferenceEnabled: true, executionLocation: 'original_host'};
   app.get('/health/live', async () => live);
   app.get('/health/ready', async (_request, reply) => {
     try {

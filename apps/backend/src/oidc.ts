@@ -64,7 +64,7 @@ export async function verifyGoogleIdentity(
       throw new Error('Invalid identity claims');
     }
     const displayName = typeof payload.name === 'string' ? payload.name.trim().slice(0, 120) : '';
-    return { subject: payload.sub, displayName: displayName || 'MultAI user' };
+    return { subject: payload.sub, displayName: displayName || 'Pairloop user' };
   } catch {
     throw new ApiError(401, 'invalid_identity', 'Google identity verification failed. Start sign-in again.');
   }

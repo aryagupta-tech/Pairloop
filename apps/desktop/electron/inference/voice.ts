@@ -38,7 +38,7 @@ const clean = (text:unknown) => typeof text === 'string' ? text.replace(/\s+/gu,
 
 /** A multipart/form-data body as bytes, for transports that send a fixed byte body. */
 export function multipart(fields:Record<string, string>, file:{name:string; filename:string; type:string; data:Buffer}):{body:Uint8Array<ArrayBuffer>; contentType:string} {
-  const boundary = `multai-${randomUUID()}`;
+  const boundary = `pairloop-${randomUUID()}`;
   const parts:Buffer[] = [];
   for (const [name, value] of Object.entries(fields)) parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`));
   parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${file.name}"; filename="${file.filename}"\r\nContent-Type: ${file.type}\r\n\r\n`), file.data, Buffer.from(`\r\n--${boundary}--\r\n`));

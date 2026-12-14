@@ -19,7 +19,7 @@ try{
   }else{
     const password=await secret('db-app-password');
     if(!/^[a-f0-9]{64}$/.test(password))throw new Error('Invalid deployment database secret.');
-    const database=new URL('postgresql://multai_app@database:5432/multai');
+    const database=new URL('postgresql://pairloop_app@database:5432/pairloop');
     database.password=password;
     process.env.DATABASE_URL=database.href;
   }

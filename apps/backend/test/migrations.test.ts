@@ -12,7 +12,7 @@ test('migration lock handles concurrent startup and rejects changed applied SQL'
   const ctx = await createTestContext();
   t.after(() => ctx.close());
   await Promise.all([migrate(ctx.db), migrate(ctx.db), migrate(ctx.db)]);
-  const folder = await mkdtemp(join(tmpdir(), 'multai-migrations-'));
+  const folder = await mkdtemp(join(tmpdir(), 'pairloop-migrations-'));
   t.after(() => rm(folder, {recursive: true, force: true}));
   const source = new URL('../migrations/', import.meta.url);
   for (const name of await readdir(source)) {

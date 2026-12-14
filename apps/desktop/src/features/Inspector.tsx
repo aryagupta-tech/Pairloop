@@ -143,8 +143,8 @@ function WorkChanges({ d }: { d: SessionDetail }) {
   // /pr in the composer opens the same dialog.
   useEffect(() => {
     const open = (e: Event) => { if ((e as CustomEvent<string>).detail === d.id) setDialog('pr'); };
-    window.addEventListener('multai:open-pr', open);
-    return () => window.removeEventListener('multai:open-pr', open);
+    window.addEventListener('pairloop:open-pr', open);
+    return () => window.removeEventListener('pairloop:open-pr', open);
   }, [d.id]);
   const editorItems = useEditorItems({ sessionId: d.id });
 
@@ -292,7 +292,7 @@ function TerminalPanel({ d }: { d: SessionDetail }) {
     const text = (terminal?.output ?? '').trim().slice(-3000);
     if (!text) return;
     useApp.getState().setDraft(d.id, { text: `Terminal output from my computer:\n\n\`\`\`text\n${text}\n\`\`\``, kind: 'discussion' });
-    window.dispatchEvent(new Event('multai:focus-composer'));
+    window.dispatchEvent(new Event('pairloop:focus-composer'));
   };
   return (
     <div className="panel terminal-panel">

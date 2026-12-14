@@ -37,7 +37,7 @@ export function Sidebar() {
   return (
     <nav className="sidebar" aria-label="Chats and projects">
       <div className={cx('sidebar-top drag', mac && 'has-traffic-lights')}>
-        <span className="sidebar-brand no-drag"><LogoMark size={20} /><span>MultAI</span></span>
+        <span className="sidebar-brand no-drag"><LogoMark size={20} /><span>Pairloop</span></span>
         <span className="spacer" />
         <IconButton className="no-drag" icon={PanelLeftClose} label="Hide sidebar" shortcut={shortcutText('Mod+B')} onClick={app.toggleSidebar} />
       </div>
@@ -269,7 +269,7 @@ export function StatusDot({ status, approvals }: { status: SessionSummary['statu
   return <span className={cx('status-dot', `is-${status}`)} aria-hidden />;
 }
 
-const CARD_KEY = 'multai.sidecard.dismissed';
+const CARD_KEY = 'pairloop.sidecard.dismissed';
 
 function TeamCard() {
   const app = useApp.getState();

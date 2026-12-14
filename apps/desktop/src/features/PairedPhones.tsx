@@ -148,7 +148,7 @@ function PairedPhonesContent() {
   return (
     <div className="phones">
       {error&&<p className="phones-warn" role="alert">{error}</p>}
-      <p className="settings-note">Control this computer’s agent from your phone, in the MultAI Android app or a phone browser. The phone can only ask; this computer checks every request and does it itself. Your files, terminal, model keys and sign-in never leave this computer.</p>
+      <p className="settings-note">Control this computer’s agent from your phone, in the Pairloop Android app or a phone browser. The phone can only ask; this computer checks every request and does it itself. Your files, terminal, model keys and sign-in never leave this computer.</p>
 
       {!offer && (
         <div className="phones-new">
@@ -177,7 +177,7 @@ function PairedPhonesContent() {
           <div className="phones-offer-text">
             <h4>Scan with the phone’s camera, or enter the code</h4>
             <p className="phones-code" aria-label={`Pairing code ${offer.code.split('').join(' ')}`}>{offer.code}</p>
-            <p className="settings-note">In MultAI on the phone, choose <b>Pair as owner</b>. The code works once and expires in {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}.</p>
+            <p className="settings-note">In Pairloop on the phone, choose <b>Pair as owner</b>. The code works once and expires in {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}.</p>
             {left === 0 && <p className="phones-warn">This code expired. Start again.</p>}
             <Button variant="ghost" disabled={busy} onClick={() => void cancel(true)}>Cancel</Button>
           </div>

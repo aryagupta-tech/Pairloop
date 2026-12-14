@@ -69,8 +69,8 @@ describe('composer attachment delivery', () => {
 
 describe('account-scoped composer storage', () => {
   test('saved prompts read the current account without showing another account’s content', () => {
-    backing.set('multai.prompts.v1:a', JSON.stringify([{ id: 'private', label: 'A only', text: 'Private A prompt' }]));
-    backing.set('multai.prompts.v1:b', JSON.stringify([{ id: 'other', label: 'B only', text: 'Private B prompt' }]));
+    backing.set('pairloop.prompts.v1:a', JSON.stringify([{ id: 'private', label: 'A only', text: 'Private A prompt' }]));
+    backing.set('pairloop.prompts.v1:b', JSON.stringify([{ id: 'other', label: 'B only', text: 'Private B prompt' }]));
     expect(readPrompts()[0]?.text).toBe('Private A prompt');
     useApp.setState({ account: account('b') });
     expect(readPrompts()[0]?.text).toBe('Private B prompt');
@@ -80,10 +80,10 @@ describe('account-scoped composer storage', () => {
 
   test('corrupt seen values cannot crash the team panel or become negative unread offsets', () => {
     for (const raw of ['null', '[]', '"bad"', '{broken']) {
-      backing.set('multai.team-seen.v1:a', raw);
+      backing.set('pairloop.team-seen.v1:a', raw);
       expect(readSeen()).toEqual({});
     }
-    backing.set('multai.team-seen.v1:a', JSON.stringify({ valid: 2, negative: -1, fractional: 1.2, text: '2', huge: 1e99 }));
+    backing.set('pairloop.team-seen.v1:a', JSON.stringify({ valid: 2, negative: -1, fractional: 1.2, text: '2', huge: 1e99 }));
     expect(readSeen()).toEqual({ valid: 2 });
     useApp.setState({ account: account('b') });
     expect(useTeam.getState().seen).toEqual({});

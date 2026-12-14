@@ -2,9 +2,9 @@
 // the binding and the original desktop host verifies the signature again with the key it confirmed.
 import {fromBase64Url, hex, sha256, sha256Hex, stable, toBase64Url, utf8} from './canonical.js';
 
-export const CONTROL_DOMAIN = 'multai-control-v1\n';
-export const PAIR_DOMAIN = 'multai-pair-v1\n';
-export const PREVIEW_DOMAIN = 'multai-preview-v1\n';
+export const CONTROL_DOMAIN = 'pairloop-control-v1\n';
+export const PAIR_DOMAIN = 'pairloop-pair-v1\n';
+export const PREVIEW_DOMAIN = 'pairloop-preview-v1\n';
 /** A request is only good for two minutes; an old one is never run after a reconnect. */
 export const MAX_REQUEST_LIFETIME_MS = 120_000;
 export const DEFAULT_REQUEST_LIFETIME_MS = 90_000;

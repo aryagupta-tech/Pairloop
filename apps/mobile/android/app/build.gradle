@@ -1,28 +1,28 @@
 apply plugin: 'com.android.application'
 
 // Stable identity: application id, version and the private release key. The key and its passwords are
-// read from a properties file outside the repository (MULTAI_ANDROID_SIGNING, default
-// ~/.multai/android/keystore.properties); without it, release builds stop instead of signing with a
+// read from a properties file outside the repository (PAIRLOOP_ANDROID_SIGNING, default
+// ~/.pairloop/android/keystore.properties); without it, release builds stop instead of signing with a
 // throwaway key.
 def versionProps = new Properties()
 file('../../version.properties').withInputStream { versionProps.load(it) }
-def signingFile = new File(System.getenv('MULTAI_ANDROID_SIGNING') ?: "${System.getProperty('user.home')}/.multai/android/keystore.properties")
+def signingFile = new File(System.getenv('PAIRLOOP_ANDROID_SIGNING') ?: "${System.getProperty('user.home')}/.pairloop/android/keystore.properties")
 def signing = new Properties()
 if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
 // Release builds always use version.properties; test builds may override it to exercise updates.
-def multaiVersionCode = (project.findProperty('multaiTestVersionCode') ?: versionProps.getProperty('versionCode')).toString().toInteger()
+def pairloopVersionCode = (project.findProperty('pairloopTestVersionCode') ?: versionProps.getProperty('versionCode')).toString().toInteger()
 
 android {
     namespace = "si.pairloop.companion"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "si.multai.companion"
+        applicationId "si.pairloop.companion"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode multaiVersionCode
+        versionCode pairloopVersionCode
         versionName versionProps.getProperty('versionName')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        manifestPlaceholders = [authScheme: 'multai-companion', linkHost: 'api.multai.si']
+        manifestPlaceholders = [authScheme: 'pairloop-companion', linkHost: 'api.pairloop.si']
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -53,7 +53,7 @@ android {
         debug {
             applicationIdSuffix ".test"
             versionNameSuffix "-test"
-            manifestPlaceholders = [authScheme: 'multai-companion-dev', linkHost: 'localhost']
+            manifestPlaceholders = [authScheme: 'pairloop-companion-dev', linkHost: 'localhost']
         }
     }
     // No dependency metadata blob inside the APK.
@@ -61,7 +61,7 @@ android {
 }
 
 gradle.taskGraph.whenReady { graph ->
-    if (graph.allTasks.any { it.name.contains('Release') } && project.findProperty('multaiTestVersionCode')) {
+    if (graph.allTasks.any { it.name.contains('Release') } && project.findProperty('pairloopTestVersionCode')) {
         throw new GradleException('Version overrides are for test builds only; release versions come from version.properties.')
     }
     if (graph.allTasks.any { it.name.contains('Release') } && !signing.getProperty('storeFile')) {

@@ -1,6 +1,6 @@
 // Account expects synchronous PKCE/return-intent reads. Hydrate an in-memory cache from the Android
 // Keystore, queue durable writes, then flush them before leaving the app for Google's Custom Tab.
-import type {PlainStore, SecureStore} from '@multai/companion-core';
+import type {PlainStore, SecureStore} from '@pairloop/companion-core';
 
 export interface FlowStore extends PlainStore {flush(): Promise<void>}
 

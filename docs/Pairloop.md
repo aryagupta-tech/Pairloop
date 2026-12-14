@@ -1,8 +1,8 @@
-# MultAI: desktop product context and a genuinely fresh rebuild plan
+# Pairloop: desktop product context and a genuinely fresh rebuild plan
 
 Prepared 28 October 2026, India Standard Time.
 
-This is a requirements document for a new implementation of MultAI, preserved at the owner's request before removing the previous project. It covers the desktop application, controlled local agent execution and the collaboration service. The owner explicitly excluded the separate website from context preservation; website, marketing and waitlist context are intentionally absent.
+This is a requirements document for a new implementation of Pairloop, preserved at the owner's request before removing the previous project. It covers the desktop application, controlled local agent execution and the collaboration service. The owner explicitly excluded the separate website from context preservation; website, marketing and waitlist context are intentionally absent.
 
 ## 1. The owner's current direction
 
@@ -12,7 +12,7 @@ Do not copy or restore any previous project source, frontend components, backend
 
 Do not inherit old server origins, compatibility aliases, cloud resource names, OAuth clients, callback registrations, account identifiers, encryption/signing keys, provider tokens or application data namespaces. Use neutral placeholders during development and new credentials and resources when a fresh deployment is authorized. Historical operational identifiers and secret values are deliberately omitted here.
 
-Use the MultAI product name if the owner retains it. Recreate any visual identity as new work from a design brief rather than importing old asset bytes. Verify current third-party licenses before selecting dependencies. No previous version number, license file or publication claim automatically applies to the new repository.
+Use the Pairloop product name if the owner retains it. Recreate any visual identity as new work from a design brief rather than importing old asset bytes. Verify current third-party licenses before selecting dependencies. No previous version number, license file or publication claim automatically applies to the new repository.
 
 The deliverable is a native desktop app people can install and test, with its own newly built interface and local runtime. A product plan, a browser mock, a CLI transcript or an old downloadable release alone does not complete that objective.
 
@@ -28,7 +28,7 @@ Unresolved choices are explicitly identified below. Recheck current provider con
 
 ## 3. Product purpose
 
-MultAI is an installable shared workspace where several people work with one coding agent. Teammates see the same attributed conversation, agent activity, decisions, pending approvals and code changes. The original host's computer keeps the project files and executes the agent. A collaboration service synchronizes the shared session and enforces authority.
+Pairloop is an installable shared workspace where several people work with one coding agent. Teammates see the same attributed conversation, agent activity, decisions, pending approvals and code changes. The original host's computer keeps the project files and executes the agent. A collaboration service synchronizes the shared session and enforces authority.
 
 The central product object is a shared agent session: conversation, objective, participants, selected inference connection/model, execution status, isolated working copy and ordered activity history. The initial audience is small engineering teams, founders, collaborators and people helping each other build software.
 
@@ -484,6 +484,6 @@ Use meaningful tests for invariants and actual processes. Unit tests alone canno
 
 ## 25. Copyable starting brief for the next implementation
 
-> Build a new desktop application called MultAI from an empty repository using the requirements in this document. Several people share one coding-agent session while the original host retains source files, execution and exact command/external approval authority. Start with a newly written installed shell, a new React interface, fresh service schema, two-client ordered discussion, isolated worktrees and one controlled inference engine. Preserve dirty originals, credentials, role checks, generation fencing, durable idempotency and explicit recovery. Keep collaboration identity separate from inference account/payer. Do not copy any earlier source, components, CSS, tests, migrations, assets, installers, account profiles, secrets or deployment configuration; do not reuse legacy endpoints or claim old artifacts as new builds. Record provenance and show the actual new source/build identity. Ship a real secure shared-task vertical slice and target-native acceptance before optional tools. Never substitute demo fixtures, historical test counts or an older public release for evidence that this new application works.
+> Build a new desktop application called Pairloop from an empty repository using the requirements in this document. Several people share one coding-agent session while the original host retains source files, execution and exact command/external approval authority. Start with a newly written installed shell, a new React interface, fresh service schema, two-client ordered discussion, isolated worktrees and one controlled inference engine. Preserve dirty originals, credentials, role checks, generation fencing, durable idempotency and explicit recovery. Keep collaboration identity separate from inference account/payer. Do not copy any earlier source, components, CSS, tests, migrations, assets, installers, account profiles, secrets or deployment configuration; do not reuse legacy endpoints or claim old artifacts as new builds. Record provenance and show the actual new source/build identity. Ship a real secure shared-task vertical slice and target-native acceptance before optional tools. Never substitute demo fixtures, historical test counts or an older public release for evidence that this new application works.
 
 The rebuilt product is complete only when the new implementation and its actual installer demonstrate these behaviors. This document preserves the product context; it does not claim that the new product has already been built, tested, deployed or released.

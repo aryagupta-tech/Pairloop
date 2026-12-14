@@ -173,7 +173,7 @@ export class ConnectionManager {
       await scope.store.save(record);
       this.fresh(scope);
       this.emit(record);
-      if (!remoteRevoked) throw new ConnectionError('remote_revocation_unconfirmed', 'The connection was removed locally. Remote ChatGPT revocation could not be confirmed; disconnect MultAI in ChatGPT Settings.');
+      if (!remoteRevoked) throw new ConnectionError('remote_revocation_unconfirmed', 'The connection was removed locally. Remote ChatGPT revocation could not be confirmed; disconnect Pairloop in ChatGPT Settings.');
       return null;
     });
   }

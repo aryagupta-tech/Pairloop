@@ -105,4 +105,4 @@ const bridge: DesktopBridge = {
   } as DesktopBridge['inference']),
 };
 
-contextBridge.exposeInMainWorld('multai', Object.freeze(bridge));
+contextBridge.exposeInMainWorld('pairloop', Object.freeze(bridge));

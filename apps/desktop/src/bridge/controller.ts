@@ -27,4 +27,4 @@ export interface ControllerApi {
 }
 /** The renderer's view: every call returns a Result. */
 export type ControllerBridge = {[K in keyof ControllerApi]: (...args: Parameters<ControllerApi[K]>) => Promise<Result<Awaited<ReturnType<ControllerApi[K]>>>>} & {onChange(listener: () => void): () => void};
-export const CONTROLLER_IPC = {invoke: 'multai:controller', changed: 'multai:controller-changed'} as const;
+export const CONTROLLER_IPC = {invoke: 'pairloop:controller', changed: 'pairloop:controller-changed'} as const;

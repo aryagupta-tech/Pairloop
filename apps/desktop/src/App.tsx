@@ -72,7 +72,7 @@ function useGlobalShortcuts() {
       if (mod && !e.shiftKey && key === 'b') return take(s.toggleSidebar);
       if (mod && key === ',') return take(() => s.openOverlay('settings', 'general'));
       if (mod && key === '/') return take(() => s.openOverlay('shortcuts'));
-      if (!mod && !typing && e.key === '/') return take(() => window.dispatchEvent(new Event('multai:focus-composer')));
+      if (!mod && !typing && e.key === '/') return take(() => window.dispatchEvent(new Event('pairloop:focus-composer')));
       if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !typing) {
         const list = s.sessions.filter((x) => !x.archived).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
         const i = list.findIndex((x) => x.id === s.activeId);
@@ -103,7 +103,7 @@ export function App() {
   // screen: showing sign-in first flashes it at people who are already signed in.
   if (dataMode === 'live' && getBridge() && !auth) {
     return (
-      <div className="launch" role="status" aria-label="Opening MultAI">
+      <div className="launch" role="status" aria-label="Opening Pairloop">
         <LogoMark size={56} />
       </div>
     );

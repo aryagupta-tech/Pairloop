@@ -29,29 +29,29 @@ declare const __DEV_SERVER_URL__: string;
 // Release builds get their own link scheme, profile and service so they never share state with
 // development builds installed on the same machine.
 const isRelease = __BUILD_INFO__.channel === 'production';
-const PROTOCOL = isRelease ? 'multai' : 'multai-dev';
-const RELEASE_SERVICE_ORIGIN = 'https://api.multai.si';
+const PROTOCOL = isRelease ? 'pairloop' : 'pairloop-dev';
+const RELEASE_SERVICE_ORIGIN = 'https://api.pairloop.si';
 const isDev = __DEV_SERVER_URL__ !== '';
 const rendererIndex = path.join(__dirname, '..', 'renderer', 'index.html');
 const rendererUrl = isDev ? __DEV_SERVER_URL__ : pathToFileURL(rendererIndex).toString();
 
 /**
  * Release builds talk to the hosted service; development builds to a loopback service. Either may
- * be pointed elsewhere with MULTAI_SERVICE_ORIGIN, but only at a loopback port or an HTTPS origin.
+ * be pointed elsewhere with PAIRLOOP_SERVICE_ORIGIN, but only at a loopback port or an HTTPS origin.
  */
 function serviceOrigin(): string {
-  const raw = process.env.MULTAI_SERVICE_ORIGIN ?? (isRelease ? RELEASE_SERVICE_ORIGIN : 'http://127.0.0.1:4310');
+  const raw = process.env.PAIRLOOP_SERVICE_ORIGIN ?? (isRelease ? RELEASE_SERVICE_ORIGIN : 'http://127.0.0.1:4310');
   const url = new URL(raw);
   const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
-    throw new Error('MULTAI_SERVICE_ORIGIN must be HTTPS or a loopback HTTP origin.');
+    throw new Error('PAIRLOOP_SERVICE_ORIGIN must be HTTPS or a loopback HTTP origin.');
   }
   return url.origin;
 }
 
 const origin = serviceOrigin();
-// Fresh namespace per channel; never import a historical MultAI profile implicitly.
-app.setPath('userData',path.join(app.getPath('appData'),isRelease?'dev.multai.desktop':'dev.multai.desktop.development'));
+// Fresh namespace per channel; never import a historical Pairloop profile implicitly.
+app.setPath('userData',path.join(app.getPath('appData'),isRelease?'dev.pairloop.desktop':'dev.pairloop.desktop.development'));
 let mainWindow: BrowserWindow | null = null;
 let pendingJoinToken: string | null = null;
 let joinListenerReady=false;
@@ -136,7 +136,7 @@ function displayFolder(folder: string): string {
   return folder.startsWith(home + path.sep) ? '~' + folder.slice(home.length) : folder;
 }
 
-/** Handles multai:// (multai-dev:// in development) links: sign-in completion and invitations. */
+/** Handles pairloop:// (pairloop-dev:// in development) links: sign-in completion and invitations. */
 function handleDeepLink(raw: string): void {
   let url: URL;
   try {
@@ -254,7 +254,7 @@ function createWindow(): void {
     minHeight: 520,
     show: false,
     backgroundColor: '#000000',
-    title: 'MultAI',
+    title: 'Pairloop',
     titleBarStyle: mac ? 'hiddenInset' : 'hidden',
     ...(mac ? { trafficLightPosition: { x: 16, y: 15 } } : { titleBarOverlay: { color: '#000000', symbolColor: '#a1a1aa', height: 44 } }),
     webPreferences: {
@@ -341,7 +341,7 @@ if (!app.requestSingleInstanceLock()) {
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
-  }).catch(()=>{dialog.showErrorBox('MultAI could not start','MultAI could not open its local storage. Quit and open it again. No inference was started.');app.quit();});
+  }).catch(()=>{dialog.showErrorBox('Pairloop could not start','Pairloop could not open its local storage. Quit and open it again. No inference was started.');app.quit();});
 
   let quitting=false;
   app.on('before-quit', event => {

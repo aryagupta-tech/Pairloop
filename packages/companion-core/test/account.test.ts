@@ -22,7 +22,7 @@ test('signing in as a different account on the same phone enrolls the phone anew
     if (path === '/v1/me') return new Response(JSON.stringify({id: '66666666-6666-4666-8666-666666666666', displayName: 'Owner', workspaceId: '77777777-7777-4777-8777-777777777777', deviceId: '55555555-5555-4555-8555-555555555555'}));
     return new Response('{}', {status: 404});
   }) as typeof globalThis.fetch;
-  const account = new Account(new ApiClient({origin: 'https://api.multai.si', mode: 'app', fetch}), {secure: store, flows: plain, deviceName: () => 'Phone', openSignIn: async () => undefined});
+  const account = new Account(new ApiClient({origin: 'https://api.pairloop.si', mode: 'app', fetch}), {secure: store, flows: plain, deviceName: () => 'Phone', openSignIn: async () => undefined});
 
   const state = await account.completeSignIn(`signin=${flowId}.${token('c')}`);
   assert.equal(state.status, 'signed-in');

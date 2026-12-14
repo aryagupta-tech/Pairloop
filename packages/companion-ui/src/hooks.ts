@@ -1,7 +1,7 @@
 // Polling that respects the phone: it pauses in the background, catches up on resume, backs off
 // on errors and never overlaps itself.
 import {useEffect, useRef, useState} from 'react';
-import {ApiError, backoff} from '@multai/companion-core';
+import {ApiError, backoff} from '@pairloop/companion-core';
 
 export function useOnline(): boolean {
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' ? true : navigator.onLine);

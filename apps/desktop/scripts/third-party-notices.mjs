@@ -52,7 +52,7 @@ export async function createThirdPartyNotices({desktopRoot=defaultDesktop,reposi
       let manifestFile;
       try{manifestFile=await realpath(candidate);}catch(error){if(error.code==='ENOENT'||error.code==='ENOTDIR')continue;throw error;}
       const folder=path.dirname(manifestFile);
-      const internal=name.startsWith('@multai/')&&within(path.join(repository,'packages'),folder);
+      const internal=name.startsWith('@pairloop/')&&within(path.join(repository,'packages'),folder);
       if(!within(repository,folder)||(!internal&&!folder.split(path.sep).includes('node_modules')))throw new Error(`Dependency ${name} resolves outside this checkout's installed dependency tree.`);
       return folder;
     }
@@ -67,7 +67,7 @@ export async function createThirdPartyNotices({desktopRoot=defaultDesktop,reposi
     seen.add(folder);
     const manifest=JSON.parse(await readFile(path.join(folder,'package.json'),'utf8'));
     if(typeof manifest.name!=='string'||!namePattern.test(manifest.name)||typeof manifest.version!=='string')throw new Error('An installed package manifest lacks a valid name or version.');
-    const internal=manifest.name.startsWith('@multai/')&&within(repository,folder)&&!folder.split(path.sep).includes('node_modules');
+    const internal=manifest.name.startsWith('@pairloop/')&&within(repository,folder)&&!folder.split(path.sep).includes('node_modules');
     const license=declaredLicense(manifest);
     const notices=[];
     if(internal){
@@ -98,9 +98,9 @@ export async function createThirdPartyNotices({desktopRoot=defaultDesktop,reposi
   await visit(desktop);
   records.sort((a,b)=>a.name.localeCompare(b.name)||a.version.localeCompare(b.version));
   const lines=[
-    'MultAI desktop — license and third-party notices',
+    'Pairloop desktop — license and third-party notices',
     '',
-    'This file contains the full installed license/notice texts for the desktop production dependency closure, including internal MultAI workspace code.',
+    'This file contains the full installed license/notice texts for the desktop production dependency closure, including internal Pairloop workspace code.',
     'Installed runtime peers are included conservatively. Development-only packages and the explicitly unbundled ws native accelerators are excluded.',
     'Electron/Chromium vendor licenses and notices are supplied separately by the Electron distribution.',
     '',
@@ -109,7 +109,7 @@ export async function createThirdPartyNotices({desktopRoot=defaultDesktop,reposi
     '',
   ];
   for(const record of records){
-    lines.push('='.repeat(78),`${record.name}@${record.version}`,`Declared SPDX/license: ${record.license}`,record.internal?'Internal MultAI workspace; the selected repository LICENSE applies.':'Installed third-party package.','');
+    lines.push('='.repeat(78),`${record.name}@${record.version}`,`Declared SPDX/license: ${record.license}`,record.internal?'Internal Pairloop workspace; the selected repository LICENSE applies.':'Installed third-party package.','');
     for(const notice of record.notices)lines.push(`--- ${notice.name} ---`,notice.content.trimEnd(),'');
   }
   const content=lines.join('\n')+'\n';

@@ -12,7 +12,7 @@ if [[ "$(git -C "$root" rev-parse HEAD)" != "$commit" || -n "$(git -C "$root" st
   echo 'Build the reviewed commit from a clean checkout; this script never switches or changes Git state.' >&2
   exit 1
 fi
-docker buildx build --platform linux/amd64 --load -f "$root/deploy/backend.Dockerfile" --build-arg "SOURCE_COMMIT=$commit" --build-arg SOURCE_DIRTY=false -t "multai-backend:$commit" "$root"
-docker buildx build --platform linux/amd64 --load -f "$root/deploy/database.Dockerfile" -t "multai-database:$commit" "$root"
-docker buildx build --platform linux/amd64 --load -f "$root/deploy/proxy.Dockerfile" -t "multai-proxy:$commit" "$root"
+docker buildx build --platform linux/amd64 --load -f "$root/deploy/backend.Dockerfile" --build-arg "SOURCE_COMMIT=$commit" --build-arg SOURCE_DIRTY=false -t "pairloop-backend:$commit" "$root"
+docker buildx build --platform linux/amd64 --load -f "$root/deploy/database.Dockerfile" -t "pairloop-database:$commit" "$root"
+docker buildx build --platform linux/amd64 --load -f "$root/deploy/proxy.Dockerfile" -t "pairloop-proxy:$commit" "$root"
 echo 'Local Linux/amd64 images built. Nothing was pushed or deployed.'

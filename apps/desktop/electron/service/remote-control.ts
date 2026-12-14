@@ -5,7 +5,7 @@
 // authority. The service relays requests; it cannot create one this host would accept.
 import {z} from 'zod';
 import {encode} from 'uqr';
-import {keyThumbprint, sealPreview, verificationCode, verifyControl, type ControlEnvelope, type PublicJwk, type SealedPreview} from '@multai/companion-core';
+import {keyThumbprint, sealPreview, verificationCode, verifyControl, type ControlEnvelope, type PublicJwk, type SealedPreview} from '@pairloop/companion-core';
 import type {ApprovalBroker} from '../inference/approvals';
 import type {HostCoordinator} from '../inference/coordinator';
 import type {HostRunChange} from '../../src/bridge/execution';

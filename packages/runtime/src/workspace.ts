@@ -196,7 +196,7 @@ export class ControlledWorkspace {
     if (previousStat && (!previousStat.isFile() || previousStat.nlink !== 1)) fail('STALE_FILE', 'The selected file type changed before saving.');
     // Atomic replacement keeps executable/read/write bits, never special bits.
     const mode = previousStat ? previousStat.mode & 0o777 : 0o600;
-    const temporary = join(parent, `.multai-write-${randomUUID()}`);
+    const temporary = join(parent, `.pairloop-write-${randomUUID()}`);
     let created = false;
     try {
       const handle = await open(temporary, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0), 0o600);

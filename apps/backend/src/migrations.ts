@@ -14,7 +14,7 @@ export async function migrate(db: Database, directory: URL = defaultDirectory): 
     return { name, sql, checksum: createHash('sha256').update(sql).digest('hex') };
   }));
   await transaction(db, async client => {
-    await client.query("SELECT pg_advisory_xact_lock(hashtextextended('multai.migrations.v1', 0))");
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended('pairloop.migrations.v1', 0))");
     await client.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
       name text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now()
     )`);

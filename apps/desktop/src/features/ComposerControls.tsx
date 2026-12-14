@@ -16,8 +16,8 @@ function useExecutionState<T>(read: () => T): T {
   useEffect(() => {
     const update = () => setValue(read);
     update();
-    window.addEventListener('multai:selection-changed', update);
-    return () => window.removeEventListener('multai:selection-changed', update);
+    window.addEventListener('pairloop:selection-changed', update);
+    return () => window.removeEventListener('pairloop:selection-changed', update);
     // read is a stable module function for each caller.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -175,7 +175,7 @@ const STARTER_PROMPTS: SavedPrompt[] = [
   { id: 'tests', label: 'Write tests first', text: 'Before changing behavior, add failing tests that describe the expected result, then make them pass with the smallest change.' },
   { id: 'explain', label: 'Explain for a teammate', text: 'Summarize what this session has done so far for a teammate who just joined: objective, decisions, current state and what’s next.' },
 ];
-const promptsKey = () => `multai.prompts.v1:${useApp.getState().account?.id ?? 'signed-out'}`;
+const promptsKey = () => `pairloop.prompts.v1:${useApp.getState().account?.id ?? 'signed-out'}`;
 export function readPrompts(): SavedPrompt[] {
   try {
     const raw = localStorage.getItem(promptsKey());

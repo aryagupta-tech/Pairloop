@@ -1,5 +1,5 @@
 {
-  "name": "@multai/runtime",
+  "name": "@pairloop/runtime",
   "version": "0.0.0-dev.1",
   "private": true,
   "license": "MIT",

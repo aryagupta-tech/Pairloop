@@ -1,8 +1,8 @@
 import {randomUUID} from 'node:crypto';
 import {afterEach,beforeEach,describe, expect, it, vi} from 'vitest';
 import type {AuthState} from '../../src/bridge/contract';
-import type {ActionDescriptor} from '@multai/runtime';
-import {buildEnvelope, exportPublic, generatePhoneKeys, keyThumbprint, openPreview, signControl, verificationCode, type ControlKind, type ControlTargets} from '@multai/companion-core';
+import type {ActionDescriptor} from '@pairloop/runtime';
+import {buildEnvelope, exportPublic, generatePhoneKeys, keyThumbprint, openPreview, signControl, verificationCode, type ControlKind, type ControlTargets} from '@pairloop/companion-core';
 import {ApprovalBroker} from '../inference/approvals';
 import {RemoteControlHost, routeController, type TrustedPhone,type TrustStore} from './remote-control';
 

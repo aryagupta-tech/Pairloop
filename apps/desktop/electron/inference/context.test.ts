@@ -68,8 +68,8 @@ describe('skills',()=>{
     expect(parseSkill('---\nname: x\n---\n','x')).toBeNull();
   });
   it('loads project skills first, refuses links and big files, and manages personal skills',async()=>{
-    const base=await mkdtemp(join(tmpdir(),'multai-skills-'));cleanup.push(base);
-    const project=join(base,'project','.multai','skills');const personal=join(base,'personal');
+    const base=await mkdtemp(join(tmpdir(),'pairloop-skills-'));cleanup.push(base);
+    const project=join(base,'project','.pairloop','skills');const personal=join(base,'personal');
     await mkdir(join(project,'lint'),{recursive:true});await writeFile(join(project,'lint','SKILL.md'),'---\ndescription: Project lint\n---\nRun eslint.');
     await mkdir(join(project,'huge'),{recursive:true});await writeFile(join(project,'huge','SKILL.md'),'x'.repeat(40_000));
     await mkdir(join(project,'linked'),{recursive:true});await writeFile(join(base,'outside.md'),'secret');await symlink(join(base,'outside.md'),join(project,'linked','SKILL.md'));

@@ -13,7 +13,7 @@ const sh=(cwd:string,...args:string[])=>execFileSync('git',args,{cwd,encoding:'u
 const exists=(file:string)=>access(file).then(()=>true,()=>false);
 
 async function chat(){
-  const base=await realpath(await mkdtemp(join(tmpdir(),'multai-split-')));cleanup.push(base);
+  const base=await realpath(await mkdtemp(join(tmpdir(),'pairloop-split-')));cleanup.push(base);
   const repo=join(base,'shop');await mkdir(join(repo,'src'),{recursive:true});
   sh(repo,'init','-q','-b','main');sh(repo,'config','user.name','Host');sh(repo,'config','user.email','host@example.com');
   sh(repo,'config','core.autocrlf','false');

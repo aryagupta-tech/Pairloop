@@ -1,10 +1,10 @@
 {
-  "name": "@multai/companion-core",
+  "name": "@pairloop/companion-core",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Shared API contracts, validation, signed owner-control requests and client logic for the MultAI companions",
+  "description": "Shared API contracts, validation, signed owner-control requests and client logic for the Pairloop companions",
   "exports": {".": "./src/index.ts"},
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

@@ -106,7 +106,7 @@ export class ChatGptOAuth {
       if (consumed || returnedState.length !== 1 || !equal(returnedState[0] ?? '', state)) {response.writeHead(400).end('This sign-in callback is invalid.'); return;}
       consumed = true;
       if (returned.searchParams.has('error')) {
-        response.writeHead(200).end('ChatGPT connection canceled. You can return to MultAI.');
+        response.writeHead(200).end('ChatGPT connection canceled. You can return to Pairloop.');
         fail(new ConnectionError('chatgpt_access_denied', 'ChatGPT authorization was not granted. No connection was activated.'));
         return;
       }
@@ -114,11 +114,11 @@ export class ChatGptOAuth {
       const clients = returned.searchParams.getAll('client_id');
       const clientId = clients[0] ?? previous?.clientId;
       if (codes.length !== 1 || !codes[0] || codes[0].length > 4096 || clients.length > 1 || !issuedClient.safeParse(clientId).success || (previous && clientId !== previous.clientId)) {
-        response.writeHead(400).end('The registration did not complete. Return to MultAI and try again.');
+        response.writeHead(400).end('The registration did not complete. Return to Pairloop and try again.');
         fail(new ConnectionError('invalid_chatgpt_callback', 'The ChatGPT registration callback did not match this sign-in.'));
         return;
       }
-      response.writeHead(200).end('ChatGPT authorization received. You can return to MultAI.');
+      response.writeHead(200).end('ChatGPT authorization received. You can return to Pairloop.');
       settle({code: codes[0], clientId: clientId!});
     });
     server.headersTimeout = 5_000;
@@ -137,7 +137,7 @@ export class ChatGptOAuth {
       const authorize = new URL(AUTHORIZE);
       authorize.search = new URLSearchParams({
         client_id: previous?.clientId ?? 'dynamic_agent_client',
-        ...(previous ? {} : {agent_name_hint: 'MultAI'}),
+        ...(previous ? {} : {agent_name_hint: 'Pairloop'}),
         ext_agent_host_id: input.hostId,
         response_type: 'code', redirect_uri: redirectUri,
         scope: 'openid profile email offline_access resource.invoke chatgpt.tokens.use.direct',

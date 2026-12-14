@@ -3,8 +3,8 @@ import {mkdtemp, mkdir, readFile, readdir, realpath, rm} from 'node:fs/promises'
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash, randomUUID} from 'node:crypto';
-import type {ActionDescriptor, RunAgentOptions, ProviderCredentials, ToolCall} from '@multai/runtime';
-import {ExecutionJournal, ProviderError} from '@multai/runtime';
+import type {ActionDescriptor, RunAgentOptions, ProviderCredentials, ToolCall} from '@pairloop/runtime';
+import {ExecutionJournal, ProviderError} from '@pairloop/runtime';
 import {HostCoordinator} from './coordinator';
 import {PLAN_SYSTEM} from './split';
 import {execFileSync} from 'node:child_process';
@@ -17,8 +17,8 @@ import type {HostRunChange} from '../../src/bridge/execution';
 import {ApiFailure} from '../service/account';
 
 const runtime = vi.hoisted(() => ({run: vi.fn()}));
-vi.mock('@multai/runtime', async () => ({...await vi.importActual<typeof import('@multai/runtime')>('@multai/runtime'), runAgent: runtime.run}));
-vi.mock('electron', () => ({app: {getPath: () => '/tmp/multai-synthetic-coordinator'}, shell: {openExternal: vi.fn()}, safeStorage: {isEncryptionAvailable: () => true}}));
+vi.mock('@pairloop/runtime', async () => ({...await vi.importActual<typeof import('@pairloop/runtime')>('@pairloop/runtime'), runAgent: runtime.run}));
+vi.mock('electron', () => ({app: {getPath: () => '/tmp/pairloop-synthetic-coordinator'}, shell: {openExternal: vi.fn()}, safeStorage: {isEncryptionAvailable: () => true}}));
 
 const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => {for (const close of cleanup.splice(0)) await close(); vi.restoreAllMocks();});
@@ -38,7 +38,7 @@ function deferred<T>() {
 }
 
 async function fixture(extra: Partial<ConstructorParameters<typeof HostCoordinator>[0]> = {}) {
-  const directory = await realpath(await mkdtemp(join(tmpdir(), 'multai-coordinator-')));
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'pairloop-coordinator-')));
   const state = {generation: 1, userId: randomUUID(), deviceId: randomUUID(), mode: 'build' as 'plan' | 'build', instruction: 'Synthetic selected instruction'};
   const input = {sessionId: randomUUID(), instructionId: randomUUID(), connectionId: randomUUID(), model: 'synthetic-model'};
   const runId = randomUUID();
@@ -742,7 +742,7 @@ describe('team verification uses actual host checks and a separate read-only rev
   });
 
   test('a used-up ChatGPT plan shows as 0% left until a request succeeds again', async () => {
-    const {ProviderError} = await vi.importActual<typeof import('@multai/runtime')>('@multai/runtime');
+    const {ProviderError} = await vi.importActual<typeof import('@pairloop/runtime')>('@pairloop/runtime');
     const x = await fixture();
     x.connections.resolve.mockResolvedValue({kind: 'chatgpt', apiKey: 'plan-token', baseUrl: 'https://api.openai.com/v1'} as ProviderCredentials);
     runtime.run.mockImplementationOnce(async () => {throw new ProviderError('subscription_sharing_usage_limit_exceeded', 'The connected ChatGPT account reached its plan usage limit.');});

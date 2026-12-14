@@ -2,7 +2,7 @@
 // people, requirements and shared screenshots. Your role in each session decides what you can send;
 // running or approving anything on the desktop needs owner pairing, never this sign-in.
 import {useCallback, useMemo, useRef, useState} from 'react';
-import {acceptanceSchema, describeStatus, eventPageSchema, hostPresenceSchema, type HostPresence, personLabel, projectTimeline, screenshotsSchema, sessionDetailSchema, sessionListSchema, type Account, type Acceptance, type ApiClient, type Me, type Session, type SharedScreenshot, type WireEvent} from '@multai/companion-core';
+import {acceptanceSchema, describeStatus, eventPageSchema, hostPresenceSchema, type HostPresence, personLabel, projectTimeline, screenshotsSchema, sessionDetailSchema, sessionListSchema, type Account, type Acceptance, type ApiClient, type Me, type Session, type SharedScreenshot, type WireEvent} from '@pairloop/companion-core';
 import {Banner, Button, Empty, Header, StatusPill, Tabs, cx, errorText, relative, useConfirm} from './ui';
 import {usePoll, useRequestId} from './hooks';
 import {Timeline} from './Timeline';
@@ -19,7 +19,7 @@ export function SessionList({api, account, me, open, resume}: {api: ApiClient; a
   }, 15_000, [], resume);
   return (
     <>
-      {poll.failing && <Banner tone="warn" title={poll.offline ? 'No connection' : 'Can’t reach MultAI'}>Showing what was loaded {poll.lastOk ? relative(new Date(poll.lastOk).toISOString()) : 'earlier'}. Retrying.</Banner>}
+      {poll.failing && <Banner tone="warn" title={poll.offline ? 'No connection' : 'Can’t reach Pairloop'}>Showing what was loaded {poll.lastOk ? relative(new Date(poll.lastOk).toISOString()) : 'earlier'}. Retrying.</Banner>}
       {sessions === null ? <p className="c-muted c-pad">Loading sessions…</p> : sessions.length === 0 ? (
         <Empty title="No sessions yet">Ask a host for an invitation link, then paste it under <b>Join a session</b>.</Empty>
       ) : (

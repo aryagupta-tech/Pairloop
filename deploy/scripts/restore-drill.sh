@@ -17,7 +17,7 @@ import os,stat,sys
 if stat.S_IMODE(os.stat(sys.argv[1]).st_mode)&0o077:
     raise SystemExit('The offline age identity must have private 0600/0400 permissions.')
 PY
-name="multai-restore-$(python3 -c 'import uuid;print(uuid.uuid4().hex)')"
+name="pairloop-restore-$(python3 -c 'import uuid;print(uuid.uuid4().hex)')"
 work="$(mktemp -d)"
 started=false
 cleanup(){

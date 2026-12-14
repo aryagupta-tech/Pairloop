@@ -16,7 +16,7 @@ The instance bundle and its public IPv4/storage are one price; they are not extr
 
 Use an existing owner-controlled domain with its current DNS provider and an attached static IP. If a new zone is explicitly delegated to Lightsail, DNS within its included allowance and an attached static IP add no baseline fee; an unattached static IPv4 can incur `$0.005/hour`, and snapshots cost extra. Never replace unrelated nameservers or records to add this service. [AWS billing details](https://docs.aws.amazon.com/en_en/lightsail/latest/userguide/amazon-lightsail-frequently-asked-questions-faq-billing-and-account-management.html)
 
-The owner selected **multai.si**, registered at Namecheap. Use the new **api.multai.si** subdomain for this service. Its current custom nameservers are Cloudflare; Namecheap's registrar panel does not manage records under that delegation. The currently available Cloudflare account does not contain this zone. Obtain access to the existing zone before adding the new record; do not replace nameservers or rebuild the website's DNS as a shortcut.
+The owner selected **pairloop.si**, registered at Namecheap. Use the new **api.pairloop.si** subdomain for this service. Its current custom nameservers are Cloudflare; Namecheap's registrar panel does not manage records under that delegation. The currently available Cloudflare account does not contain this zone. Obtain access to the existing zone before adding the new record; do not replace nameservers or rebuild the website's DNS as a shortcut.
 
 **Excluded:** taxes, new domain registration, transfer/storage overages, optional snapshots, paid support and the desktop owner's chosen inference-provider usage. Set an initial **$15/month AWS alert target before tax**, while understanding that an alert is not a spending cap. Growing beyond 5 GB of backup storage needs review; the script limits each dump to 256 MiB and retains at most seven daily/four weekly named copies. The baseline does not promise capacity for arbitrary team size or sustained traffic.
 
@@ -61,10 +61,10 @@ bash deploy/scripts/build-images.sh <full-reviewed-source-commit>
 
 This builds Linux/amd64 images locally and never pushes them. Capture the resulting image IDs/digests and manifest in the inventory. Transfer the exact private image archive to the approved server through the owner's reviewed secure transport, verify its SHA-256 and load it locally. No registry, upload or cloud resource is selected automatically.
 
-On the server, install the reviewed Docker/Compose version and operator tools (`python3`, `age`, AWS CLI v2 and `sha256sum`) through approved package sources. Keep their package/version/license evidence. Create `/etc/multai` as a private operator-owned directory, then generate independent database passwords and enter fresh Google OAuth values interactively:
+On the server, install the reviewed Docker/Compose version and operator tools (`python3`, `age`, AWS CLI v2 and `sha256sum`) through approved package sources. Keep their package/version/license evidence. Create `/etc/pairloop` as a private operator-owned directory, then generate independent database passwords and enter fresh Google OAuth values interactively:
 
 ```sh
-bash deploy/scripts/prepare-secrets.sh /etc/multai/secrets
+bash deploy/scripts/prepare-secrets.sh /etc/pairloop/secrets
 ```
 
 The new secret directory must not exist yet; the helper never replaces existing credentials. Its host directory is mode 0700. Individual read-only files are mode 0444 so the different unprivileged container UIDs can read their explicitly mounted files while other host accounts cannot traverse the private directory. Secrets are not Docker build arguments or Compose environment values. Losing/replacing a database password file does not rotate the existing database password: rotation needs a separate deliberate procedure.
@@ -72,8 +72,8 @@ The new secret directory must not exist yet; the helper never replaces existing 
 Copy `deploy/.env.example` to an ignored private deployment env file and fill the approved domain, operator contact, images, full source commit and secret directory. Check it without evaluating shell or contacting AWS:
 
 ```sh
-python3 deploy/scripts/validate-config.py /etc/multai/production.env
-docker compose --env-file /etc/multai/production.env -f deploy/compose.production.yaml config --quiet
+python3 deploy/scripts/validate-config.py /etc/pairloop/production.env
+docker compose --env-file /etc/pairloop/production.env -f deploy/compose.production.yaml config --quiet
 ```
 
 After the approved host, DNS and exact images are ready, explicitly starting that Compose configuration is the publication step. Start the private database/API first, inspect their health, then enable the proxy; validate the actual certificate, OAuth callback, WebSocket replay, role denial and two-client task on the public origin before calling it ready. Build-time validation is not live deployment evidence.
@@ -85,7 +85,7 @@ Generate a new age identity **off the server**, keep the private identity in the
 After bucket access is explicitly configured, an operator can run:
 
 ```sh
-bash deploy/scripts/backup.sh /etc/multai/production.env <new-private-bucket> <new-resource-id> <public-age-recipient>
+bash deploy/scripts/backup.sh /etc/pairloop/production.env <new-private-bucket> <new-resource-id> <public-age-recipient>
 ```
 
 The helper streams a consistent `pg_dump` through a 256 MiB bound directly into age encryption; it creates no plaintext dump file. It uploads the encrypted daily file and SHA-256, plus a weekly copy on Sunday UTC. One named copy per day/week is replaced on same-period reruns; bucket versioning is intentionally excluded from the `$1` plan because noncurrent versions would need their own retention/budget. A failed upload exits nonzero; no success is claimed for unknown completion. Only exact resource-scoped dated keys older than seven days/four weeks are eligible for deletion; truncated listings fail closed. Existing unrelated prefixes are untouched.
@@ -110,7 +110,7 @@ Teardown follows the private inventory: review retention/export needs, stop the 
 
 ## Separate browser companion origin
 
-Set `COLLABORATION_DOMAIN=api.multai.si` and `COMPANION_DOMAIN=app.multai.si` for this deployment. The compose files pass the exact `COMPANION_WEB_ORIGIN` to the backend and both domains to Caddy. The existing server serves both certificates and same-origin API traffic; no additional instance or DNS change is required when both names already resolve here.
+Set `COLLABORATION_DOMAIN=api.pairloop.si` and `COMPANION_DOMAIN=app.pairloop.si` for this deployment. The compose files pass the exact `COMPANION_WEB_ORIGIN` to the backend and both domains to Caddy. The existing server serves both certificates and same-origin API traffic; no additional instance or DNS change is required when both names already resolve here.
 
 The app host locally redirects `/` to `/app/`. The API host redirects browser page-entry paths to the app host while retaining the legacy API `/app/auth` callback, its assets, the worker/manifest/icons and versioned downloads. Keep those exceptions during rollout: an old OAuth tab's PKCE state cannot cross origins, and native update requests must not acquire redirects. Google’s actual registered callback stays on the API host.
 

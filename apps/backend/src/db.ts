@@ -11,7 +11,7 @@ export function createDatabase(connectionString: string): Database {
     connectionTimeoutMillis: 5_000,
     idleTimeoutMillis: 30_000,
     statement_timeout: 10_000,
-    application_name: 'multai-backend-dev',
+    application_name: 'pairloop-backend-dev',
   });
   // Do not print connection errors; they may include connection credentials.
   db.on('error', () => process.stderr.write('Database connection unavailable\n'));

@@ -1,6 +1,6 @@
 // Caches only the app's own files so it opens without a network. API calls always go to the network:
 // session content, credentials and control requests are never cached.
-const CACHE = 'multai-companion-v1';
+const CACHE = 'pairloop-companion-v1';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(['/app/', '/app/manifest.webmanifest', '/app/icon-192.png'])).then(() => self.skipWaiting()));
 });

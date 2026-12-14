@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {describe, expect, it, vi} from 'vitest';
-import type {ActionDescriptor} from '@multai/runtime';
+import type {ActionDescriptor} from '@pairloop/runtime';
 import {ApprovalBroker} from './approvals';
 
 const sessionId = randomUUID();

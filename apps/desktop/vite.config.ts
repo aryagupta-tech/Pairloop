@@ -19,7 +19,7 @@ const PRODUCTION_CSP = [
 
 function contentSecurityPolicy(): Plugin {
   return {
-    name: 'multai-csp',
+    name: 'pairloop-csp',
     apply: 'build',
     transformIndexHtml: (html) =>
       html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${PRODUCTION_CSP}" />`),

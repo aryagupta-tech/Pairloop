@@ -10,7 +10,7 @@ import {fingerprint, sha256} from '../src/policy.js';
 import type {ActionDescriptor, Authority} from '../src/policy.js';
 
 async function fixture() {
-  const folder = await realpath(await mkdtemp(join(tmpdir(), 'multai-workspace-')));
+  const folder = await realpath(await mkdtemp(join(tmpdir(), 'pairloop-workspace-')));
   const root = join(folder, 'working'); await mkdir(root);
   const workspace = await ControlledWorkspace.open(root);
   const journal = new ExecutionJournal(join(folder, 'journal.sqlite'), {serviceOrigin: 'https://synthetic.example', accountId: 'owner', deviceId: 'host'});

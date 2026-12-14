@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import type {TimelineItem} from '@multai/companion-core';
+import type {TimelineItem} from '@pairloop/companion-core';
 import {cx, relative} from './ui';
 
 /** The shared conversation: who said what, briefs, the agent's plan and what the desktop reported. */

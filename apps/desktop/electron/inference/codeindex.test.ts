@@ -18,7 +18,7 @@ describe('code index',()=>{
     expect(chunkText(text).map(chunk=>[chunk.start,chunk.end])).toEqual([[1,60],[51,110],[101,130]]);
   });
   it('finds code by what it does, updates incrementally and forgets removed files',async()=>{
-    const root=await mkdtemp(join(tmpdir(),'multai-index-'));cleanup.push(root);
+    const root=await mkdtemp(join(tmpdir(),'pairloop-index-'));cleanup.push(root);
     await mkdir(join(root,'src'));
     await writeFile(join(root,'src','cart.js'),'export function cartTotal(items){\n  return items.reduce((sum,item)=>sum+item.price*item.quantity,0);\n}\n');
     await writeFile(join(root,'src','pricing.js'),'// Percentage off for promotions\nexport function applyDiscount(total, percent){\n  return Math.round(total*(1-percent/100)*100)/100;\n}\n');

@@ -1,4 +1,4 @@
-# MultAI desktop
+# Pairloop desktop
 
 The fresh MIT-licensed desktop integrates an Electron shell, React renderer, native collaboration identity and original-host inference runtime. The compiled macOS arm64 shell passed a native smoke. Real Google sign-in, OS callback delivery and an OS-encrypted credential write also passed in the packaged app; restart/refresh, live provider and public release acceptance remain pending.
 
@@ -8,7 +8,7 @@ From the root, retain the configured ignored .env or create one from .env.exampl
 
 ~~~sh
 npm ci --ignore-scripts
-npm run build --workspace @multai/runtime
+npm run build --workspace @pairloop/runtime
 node node_modules/electron/install.js
 docker compose up -d database
 npm run dev:backend
@@ -17,14 +17,14 @@ npm run dev:backend
 Then in another terminal:
 
 ~~~sh
-npm run dev --workspace @multai/desktop
+npm run dev --workspace @pairloop/desktop
 ~~~
 
-MULTAI_SERVICE_ORIGIN selects another loopback development origin or HTTPS service; other cleartext origins are refused. The default is http://127.0.0.1:4310. The explicit Electron installer supplies the pinned binary if the script-disabled install did not. Root build builds runtime/backend/desktop in dependency order. The desktop start script opens compiled output; its package script prepares a development bundle, not a signed/notarized public release.
+PAIRLOOP_SERVICE_ORIGIN selects another loopback development origin or HTTPS service; other cleartext origins are refused. The default is http://127.0.0.1:4310. The explicit Electron installer supplies the pinned binary if the script-disabled install did not. Root build builds runtime/backend/desktop in dependency order. The desktop start script opens compiled output; its package script prepares a development bundle, not a signed/notarized public release.
 
 ## Sign in and run
 
-1. Choose **Continue with Google**. The backend web OAuth client uses http://127.0.0.1:4310/v1/auth/google/callback, verifies Google and sends a separate one-use completion through multai-dev://auth/callback. The new project is unbilled and used only for authentication. This real flow succeeded locally on 29 October 2026. Configured readiness remains a separate configuration probe.
+1. Choose **Continue with Google**. The backend web OAuth client uses http://127.0.0.1:4310/v1/auth/google/callback, verifies Google and sends a separate one-use completion through pairloop-dev://auth/callback. The new project is unbilled and used only for authentication. This real flow succeeded locally on 29 October 2026. Configured readiness remains a separate configuration probe.
 2. In **Models & accounts**, connect OpenAI, Claude, Kimi, a supported compatible API, or **Continue with ChatGPT**. The native host encrypts secrets with the OS credential store. Load the actual model catalog and choose a model; this starts no inference.
 3. Send an instruction, then explicitly choose **Run instruction**. Discussion is context. An interrupted task requires **Resume** and a pending instruction; applied instructions/effects are never automatically repeated.
 4. Plan is read-only. Build permits requested writes/POSIX commands only after exact native original-host review. **Stop** cancels owned inference/processes and fences old authority.

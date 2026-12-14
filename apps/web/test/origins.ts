@@ -1,6 +1,6 @@
 // Browser-host migration regression: real built app, service worker, backend and PostgreSQL schema;
 // separate app/API cookie and storage hosts; synthetic OIDC only (no Google or model provider calls).
-// TEST_DATABASE_URL=postgresql://… npm run test:origins --workspace @multai/web
+// TEST_DATABASE_URL=postgresql://… npm run test:origins --workspace @pairloop/web
 import assert from 'node:assert/strict';
 import {createHash,randomUUID} from 'node:crypto';
 import {cp,mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
@@ -13,7 +13,7 @@ import {createTestContext,seedActor} from '../../backend/test/helpers.ts';
 import {readConfig} from '../../backend/src/config.ts';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
-const directory=await mkdtemp(path.join(tmpdir(),'multai-web-origins-'));
+const directory=await mkdtemp(path.join(tmpdir(),'pairloop-web-origins-'));
 const apkName='pairloop-companion-0.0.1.apk',apk=Buffer.from('Synthetic APK download fixture; never install.');
 await cp(path.join(here,'../dist'),directory,{recursive:true});
 await mkdir(path.join(directory,'downloads'));
@@ -119,7 +119,7 @@ try{
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
     await page.evaluate(()=>sessionStorage.setItem('account.pendingFlow','legacy-api-storage'));
-    await browsing.addCookies([{name:'multai_web_refresh',value:'L'.repeat(43),url:`${apiOrigin}/v1/web/auth`,httpOnly:true,sameSite:'Strict'}]);
+    await browsing.addCookies([{name:'pairloop_web_refresh',value:'L'.repeat(43),url:`${apiOrigin}/v1/web/auth`,httpOnly:true,sameSite:'Strict'}]);
     // A hash-only change in an already open old tab makes no request at all; simulate a reopened
     // invitation so the old worker and the canonical HTTP redirect both participate.
     await page.goto(`${apiOrigin}/probe`);
@@ -152,10 +152,10 @@ try{
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('account.pendingFlow')),null);
     await page.reload();await page.getByRole('button',{name:'Ask to join',exact:true}).waitFor();stays(page);
     const cookies=await browsing.cookies([`${webOrigin}/v1/web/auth`,`${apiOrigin}/v1/web/auth`]);
-    const own=cookies.find(cookie=>cookie.name==='multai_web_refresh'&&cookie.domain==='localhost');
+    const own=cookies.find(cookie=>cookie.name==='pairloop_web_refresh'&&cookie.domain==='localhost');
     assert.ok(own?.httpOnly);assert.equal(own.sameSite,'Strict');assert.equal(own.path,'/v1/web/auth');
-    assert.equal(cookies.find(cookie=>cookie.name==='multai_web_refresh'&&cookie.domain==='127.0.0.1')?.value,'L'.repeat(43));
-    assert.ok(!await page.evaluate(()=>document.cookie.includes('multai_web_refresh')));
+    assert.equal(cookies.find(cookie=>cookie.name==='pairloop_web_refresh'&&cookie.domain==='127.0.0.1')?.value,'L'.repeat(43));
+    assert.ok(!await page.evaluate(()=>document.cookie.includes('pairloop_web_refresh')));
   });
 
   await step('explicit joining and live event fetches use the app host without API-host cookies or navigation',async()=>{
@@ -171,7 +171,7 @@ try{
     const eventCalls=requests.slice(before).filter(request=>request.path.startsWith(`/v1/sessions/${sessionId}/events?`));
     assert.ok(eventCalls.length>=2,'initial events and subsequent events were fetched');assert.ok(eventCalls.every(request=>request.origin===webOrigin&&request.authorization));
     assert.ok(requests.slice(before).filter(request=>request.path.startsWith('/v1/')).every(request=>request.origin===webOrigin));
-    assert.ok(requests.slice(before).filter(request=>request.path.startsWith('/v1/sessions/')).every(request=>!request.cookieNames.includes('multai_web_refresh')));
+    assert.ok(requests.slice(before).filter(request=>request.path.startsWith('/v1/sessions/')).every(request=>!request.cookieNames.includes('pairloop_web_refresh')));
   });
 
   await step('pairing links retain the API Android path while browser pairing and its cookie stay on the app host',async()=>{
@@ -182,9 +182,9 @@ try{
     const reviewed=await hostCall(`/v1/controller-pairings/${offered.pairing.id}`,undefined,'GET');
     await hostCall(`/v1/controller-pairings/${offered.pairing.id}/confirm`,{keyThumbprint:reviewed.pairing.keyThumbprint,sessionIds:[sessionId]});
     await page.getByRole('heading',{name:'Owner control',exact:true}).waitFor();
-    const cookie=(await browsing.cookies(`${webOrigin}/v1/controller`)).find(value=>value.name==='multai_controller');
+    const cookie=(await browsing.cookies(`${webOrigin}/v1/controller`)).find(value=>value.name==='pairloop_controller');
     assert.ok(cookie?.httpOnly);assert.equal(cookie.domain,'localhost');assert.equal(cookie.path,'/v1/controller');assert.equal(cookie.sameSite,'Strict');
-    assert.equal((await browsing.cookies(`${apiOrigin}/v1/controller`)).some(value=>value.name==='multai_controller'),false);
+    assert.equal((await browsing.cookies(`${apiOrigin}/v1/controller`)).some(value=>value.name==='pairloop_controller'),false);
     await page.reload();stays(page);await page.getByRole('button',{name:'Open owner control',exact:true}).waitFor();
   });
 

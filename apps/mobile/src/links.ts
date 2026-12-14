@@ -1,5 +1,5 @@
 // Only this build's callback scheme and service are allowed to navigate the native app.
-import {parseLinks, type Links} from '@multai/companion-ui';
+import {parseLinks, type Links} from '@pairloop/companion-ui';
 
 export function nativeLinks(url: string | undefined, serviceOrigin: string, authScheme: string): Links {
   if (!url) return {};

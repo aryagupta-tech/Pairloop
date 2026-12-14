@@ -1,7 +1,7 @@
 {
-  "name": "MultAI Companion",
-  "short_name": "MultAI",
-  "description": "Follow and, as the owner, control your team's MultAI coding agent.",
+  "name": "Pairloop Companion",
+  "short_name": "Pairloop",
+  "description": "Follow and, as the owner, control your team's Pairloop coding agent.",
   "id": "/app/",
   "start_url": "/app/",
   "scope": "/app/",

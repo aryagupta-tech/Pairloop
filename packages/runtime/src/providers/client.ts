@@ -145,8 +145,8 @@ export async function discoverModels(credentials: ProviderCredentials, deps: Pro
 
 function parseCall(id: unknown, name: unknown, argumentsText: unknown, namespace?: unknown): ToolCall {
   let selectedName = boundedId(name);
-  if (namespace !== undefined && namespace !== 'multai') throw new ProviderError('unsupported_tool', 'The provider requested an unknown tool namespace.');
-  if (selectedName.startsWith('multai.')) selectedName = selectedName.slice('multai.'.length);
+  if (namespace !== undefined && namespace !== 'pairloop') throw new ProviderError('unsupported_tool', 'The provider requested an unknown tool namespace.');
+  if (selectedName.startsWith('pairloop.')) selectedName = selectedName.slice('pairloop.'.length);
   let args: unknown;
   if (typeof argumentsText === 'string') {
     if (Buffer.byteLength(argumentsText) > 65_536) throw new ProviderError('tool_limit', 'Tool arguments exceeded their byte limit.');
@@ -193,7 +193,7 @@ export async function complete(input: CompleteInput): Promise<Completion> {
     body.include = ['reasoning.encrypted_content'];
     if (credentials.kind !== 'chatgpt') body.max_output_tokens = maxOutputTokens;
     if (input.reasoningEffort) body.reasoning = {effort: input.reasoningEffort};
-    if (functions.length) body.tools = credentials.kind === 'chatgpt' ? [{type: 'namespace', name: 'multai', description: 'App-controlled workspace tools. Every effect requires host authority.', tools: functions}] : functions;
+    if (functions.length) body.tools = credentials.kind === 'chatgpt' ? [{type: 'namespace', name: 'pairloop', description: 'App-controlled workspace tools. Every effect requires host authority.', tools: functions}] : functions;
     if (input.hostedSearch) body.tools = [...(body.tools as unknown[] | undefined ?? []), {type: 'web_search'}];
   } else if (state.protocol === 'anthropic') {
     path = 'messages';

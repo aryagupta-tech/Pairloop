@@ -24,7 +24,7 @@ const empty = (): CredentialRecord => ({active: null, devices: {}, lastUserId: n
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json'}});
 const bundle = () => ({accessToken: secret(), refreshToken: secret(), expiresIn: 900, deviceId, deviceSecret: secret()});
 const start = () => ({flowId: randomUUID(), authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?synthetic=1', expiresAt: new Date(now + 300_000).toISOString()});
-const callback = (flowId: string) => new URL(`multai-dev://auth/callback?flowId=${flowId}&completionCode=${secret()}`);
+const callback = (flowId: string) => new URL(`pairloop-dev://auth/callback?flowId=${flowId}&completionCode=${secret()}`);
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason?: unknown) => void;
@@ -40,7 +40,7 @@ class MemoryStore implements CredentialPersistence {
   async save(next: CredentialRecord) { this.record = structuredClone(next); }
   async clearActive() { this.record = {...this.record, active: null}; }
 }
-function account(fetcher: (url: URL, init?: RequestInit) => Promise<Response>, store = new MemoryStore(), callbackScheme?: 'multai' | 'multai-dev') {
+function account(fetcher: (url: URL, init?: RequestInit) => Promise<Response>, store = new MemoryStore(), callbackScheme?: 'pairloop' | 'pairloop-dev') {
   const changes = vi.fn();
   const openExternal = vi.fn(async () => undefined);
   const instance = new Account(origin, changes, {store, fetch: fetcher as typeof fetch, openExternal, now: () => now, hostname: () => 'Synthetic device', refreshRetries: [0, 0], ...(callbackScheme ? {callbackScheme} : {})});
@@ -75,7 +75,7 @@ describe('native collaboration identity fences', () => {
     const ctx = account(async () => { throw new Error('No network in this test'); });
     expect(ctx.instance.accountGeneration).toBeGreaterThan(0);
   });
-  it('a release build completes only multai:// callbacks', async () => {
+  it('a release build completes only pairloop:// callbacks', async () => {
     const flow = start();
     let exchangeCount = 0;
     const ctx = account(async (url) => {
@@ -83,12 +83,12 @@ describe('native collaboration identity fences', () => {
       if (url.pathname.endsWith('/exchange')) { exchangeCount++; return json(bundle()); }
       if (url.pathname === '/v1/me') return json(identity);
       throw new Error('Unexpected synthetic endpoint');
-    }, new MemoryStore(), 'multai');
+    }, new MemoryStore(), 'pairloop');
     expect((await ctx.instance.signIn()).ok).toBe(true);
     await ctx.instance.completeSignIn(callback(flow.flowId));
     expect(exchangeCount).toBe(0);
     const release = callback(flow.flowId);
-    await ctx.instance.completeSignIn(new URL(release.href.replace(/^multai-dev:/, 'multai:')));
+    await ctx.instance.completeSignIn(new URL(release.href.replace(/^pairloop-dev:/, 'pairloop:')));
     expect(exchangeCount).toBe(1);
     expect(ctx.store.record.active?.userId).toBe(userId);
   });
@@ -383,7 +383,7 @@ function syntheticStorage(): SecureStorage & {available: boolean; backend: strin
 describe('encrypted credential persistence with synthetic OS crypto', () => {
   const folders: string[] = [];
   afterEach(async () => {await Promise.all(folders.splice(0).map(folder => rm(folder, {recursive: true, force: true})));});
-  async function folder() {const value = await mkdtemp(path.join(tmpdir(), 'multai-identity-')); folders.push(value); return value;}
+  async function folder() {const value = await mkdtemp(path.join(tmpdir(), 'pairloop-identity-')); folders.push(value); return value;}
 
   it('rejects Linux basic_text or locked keyrings without writing credentials', async () => {
     const directory = await folder();

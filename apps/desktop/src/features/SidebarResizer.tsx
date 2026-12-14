@@ -2,7 +2,7 @@
 // The width is remembered on this device.
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 
-const KEY = 'multai.sidebar-width.v1';
+const KEY = 'pairloop.sidebar-width.v1';
 const MIN = 200;
 const MAX = 440;
 const DEFAULT = 256;

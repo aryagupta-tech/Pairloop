@@ -1,4 +1,4 @@
-// Skills: reusable instructions in a folder with a SKILL.md, from the project (.multai/skills, or
+// Skills: reusable instructions in a folder with a SKILL.md, from the project (.pairloop/skills, or
 // .claude/skills for repositories that already have them) or the host's own personal skills. The agent
 // sees each skill's name and description and loads the body when it needs it, or the host forces one
 // with /<name>. Reads are bounded and refuse links, so a repository can't point the loader elsewhere.
@@ -13,7 +13,7 @@ export class SkillError extends Error {constructor(readonly code:string,message:
 export const MAX_SKILLS=50;
 const MAX_SKILL_BYTES=32*1024;
 const NAME=/^[a-z0-9][a-z0-9-]{0,47}$/u;
-export const PROJECT_SKILL_FOLDERS=['.multai/skills','.claude/skills'];
+export const PROJECT_SKILL_FOLDERS=['.pairloop/skills','.claude/skills'];
 
 /** `---\nname: x\ndescription: y\n---\nbody` with simple one-line values. */
 export function parseSkill(text:string,folder:string):{name:string;description:string;body:string}|null{

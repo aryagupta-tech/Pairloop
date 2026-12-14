@@ -1,7 +1,7 @@
 # Desktop collaboration identity
 
 This development service has one fixed public desktop client identity,
-`multai-desktop-development`, and a fixed callback `multai-dev://auth/callback`.
+`pairloop-desktop-development`, and a fixed callback `pairloop-dev://auth/callback`.
 Clients cannot provide arbitrary callback URLs. This is a new development identity;
 the desktop protocol registration and fresh Google client credentials still require
 native and live-provider acceptance. Inference/provider billing identity is separate

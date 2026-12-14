@@ -3,9 +3,9 @@
 // keys but never read them. Links carry tokens only in the fragment, which is cleared after reading.
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
-import {indexedDbKeyStore, safePlainStore} from '@multai/companion-core';
-import {CompanionApp, parseLinks, type CompanionPlatform} from '@multai/companion-ui';
-import '@multai/companion-ui/styles.css';
+import {indexedDbKeyStore, safePlainStore} from '@pairloop/companion-core';
+import {CompanionApp, parseLinks, type CompanionPlatform} from '@pairloop/companion-ui';
+import '@pairloop/companion-ui/styles.css';
 
 declare const __COMPANION_VERSION__: string;
 

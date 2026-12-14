@@ -23,12 +23,12 @@ jobs:
       - run: npm ci
       - name: Electron binary for the native smoke
         run: node node_modules/electron/install.js
-      - run: npm run build -w @multai/runtime
+      - run: npm run build -w @pairloop/runtime
       - name: Runtime tests (real shell, workspace and journal)
-        run: npm test -w @multai/runtime
+        run: npm test -w @pairloop/runtime
       - name: Desktop typecheck and unit tests
         if: ${{ !cancelled() }}
-        run: npm run typecheck -w @multai/desktop && npm test -w @multai/desktop
+        run: npm run typecheck -w @pairloop/desktop && npm test -w @pairloop/desktop
       - name: Package AppImage, .deb and .tar.gz (x64 and arm64)
         if: ${{ !cancelled() }}
         run: node apps/desktop/scripts/package.mjs --release --linux
@@ -41,23 +41,23 @@ jobs:
         run: |
           deb=$(ls apps/desktop/release/linux/*amd64.deb apps/desktop/release/linux/*x64.deb 2>/dev/null | head -1)
           sudo apt-get install -y "./$deb"
-          dpkg -L $(dpkg-deb -f "$deb" Package) | grep -E '\.desktop$|/multai$|chrome-sandbox' | tee installed.txt
+          dpkg -L $(dpkg-deb -f "$deb" Package) | grep -E '\.desktop$|/pairloop$|chrome-sandbox' | tee installed.txt
           desktop=$(grep '\.desktop$' installed.txt | head -1)
-          grep -q 'x-scheme-handler/multai' "$desktop" && echo "PASS  desktop entry claims multai:// links"
+          grep -q 'x-scheme-handler/pairloop' "$desktop" && echo "PASS  desktop entry claims pairloop:// links"
           desktop-file-validate "$desktop" && echo "PASS  desktop entry is valid"
           sandbox=$(grep chrome-sandbox installed.txt | head -1)
-          echo "INFO  chrome-sandbox mode $(stat -c '%a %U' "$sandbox"); AppArmor profiles: $(ls /etc/apparmor.d | grep -i multai || echo none)"
-          xdg-mime default "$(basename "$desktop")" x-scheme-handler/multai
-          [ "$(xdg-mime query default x-scheme-handler/multai)" = "$(basename "$desktop")" ] && echo "PASS  multai:// resolves to MultAI"
-          echo "MULTAI_BIN=$(grep '/multai$' installed.txt | head -1)" >> "$GITHUB_ENV"
-          echo "MULTAI_PACKAGE=$(dpkg-deb -f "$deb" Package)" >> "$GITHUB_ENV"
+          echo "INFO  chrome-sandbox mode $(stat -c '%a %U' "$sandbox"); AppArmor profiles: $(ls /etc/apparmor.d | grep -i pairloop || echo none)"
+          xdg-mime default "$(basename "$desktop")" x-scheme-handler/pairloop
+          [ "$(xdg-mime query default x-scheme-handler/pairloop)" = "$(basename "$desktop")" ] && echo "PASS  pairloop:// resolves to Pairloop"
+          echo "PAIRLOOP_BIN=$(grep '/pairloop$' installed.txt | head -1)" >> "$GITHUB_ENV"
+          echo "PAIRLOOP_PACKAGE=$(dpkg-deb -f "$deb" Package)" >> "$GITHUB_ENV"
       - name: Installed .deb acceptance (links through xdg-open)
         if: ${{ !cancelled() }}
-        run: dbus-run-session -- xvfb-run -a node apps/desktop/scripts/platform-acceptance.mjs "$MULTAI_BIN" --os-open xdg-open
+        run: dbus-run-session -- xvfb-run -a node apps/desktop/scripts/platform-acceptance.mjs "$PAIRLOOP_BIN" --os-open xdg-open
       - name: Development build for the native smoke (packaging left a release build)
         if: ${{ !cancelled() }}
         run: |
-          npm run build -w @multai/desktop
+          npm run build -w @pairloop/desktop
           # Ubuntu 24.04 blocks unprivileged sandboxes; installed packages ship a root helper, the
           # development binary in node_modules needs the same to start its renderer sandbox.
           sudo chown root:root node_modules/electron/dist/chrome-sandbox
@@ -65,8 +65,8 @@ jobs:
       - name: Native smoke with an unlocked keyring (encrypted credential round trip)
         if: ${{ !cancelled() }}
         env:
-          MULTAI_SERVICE_ORIGIN: https://api.multai.si
-          MULTAI_NATIVE_SMOKE_KEYRING: '1'
+          PAIRLOOP_SERVICE_ORIGIN: https://api.pairloop.si
+          PAIRLOOP_NATIVE_SMOKE_KEYRING: '1'
           # Chromium chooses libsecret from the desktop environment; headless Xvfb otherwise
           # chooses basic_text even while an unlocked Secret Service is running on D-Bus.
           XDG_CURRENT_DESKTOP: GNOME
@@ -76,8 +76,8 @@ jobs:
       - name: Native smoke without any keyring (credentials must be refused, not stored in clear)
         if: ${{ !cancelled() }}
         env:
-          MULTAI_SERVICE_ORIGIN: https://api.multai.si
-          MULTAI_NATIVE_SMOKE_KEYRING: '1'
+          PAIRLOOP_SERVICE_ORIGIN: https://api.pairloop.si
+          PAIRLOOP_NATIVE_SMOKE_KEYRING: '1'
         run: |
           dbus-run-session -- xvfb-run -a node apps/desktop/scripts/native-smoke.cjs | tee smoke-nokeyring.json
           node -e 'const r=JSON.parse(require("node:fs").readFileSync("smoke-nokeyring.json","utf8"));const a=require("node:assert/strict");a.deepEqual({ok:r.ok,...r.osCrypto},{ok:true,available:false,backend:"basic_text",approvedBackend:false,roundTrip:"unavailable"});a.deepEqual(r.denialCodes,{review:"secure_storage_unavailable",verification:"secure_storage_unavailable",conflict:"secure_storage_unavailable"})'
@@ -91,21 +91,21 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           mkdir -p tgz && tar -xzf $(ls apps/desktop/release/linux/*x64.tar.gz | head -1) -C tgz
-          bin=$(find "$PWD/tgz" -maxdepth 2 -name multai -type f | head -1)
+          bin=$(find "$PWD/tgz" -maxdepth 2 -name pairloop -type f | head -1)
           # A plain archive can't carry a root-owned helper; this is the one setup step its users run.
           sudo chown root:root "$(dirname "$bin")/chrome-sandbox" && sudo chmod 4755 "$(dirname "$bin")/chrome-sandbox"
           dbus-run-session -- xvfb-run -a node apps/desktop/scripts/platform-acceptance.mjs "$bin"
       - name: Uninstall the .deb
         if: ${{ !cancelled() }}
         run: |
-          sudo apt-get remove -y "$MULTAI_PACKAGE"
-          status=$(dpkg-query -W -f='${Status}' "$MULTAI_PACKAGE" 2>/dev/null || true)
-          [ "$status" != "install ok installed" ] && [ ! -e "$MULTAI_BIN" ] && echo "PASS  package and binary removed ($status)"
-          ! ls /usr/share/applications | grep -qi multai && echo "PASS  desktop entry removed"
+          sudo apt-get remove -y "$PAIRLOOP_PACKAGE"
+          status=$(dpkg-query -W -f='${Status}' "$PAIRLOOP_PACKAGE" 2>/dev/null || true)
+          [ "$status" != "install ok installed" ] && [ ! -e "$PAIRLOOP_BIN" ] && echo "PASS  package and binary removed ($status)"
+          ! ls /usr/share/applications | grep -qi pairloop && echo "PASS  desktop entry removed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: multai-linux
+          name: pairloop-linux
           path: |
             smoke-keyring.json
             smoke-nokeyring.json
@@ -130,14 +130,14 @@ jobs:
       - run: npm ci
       - name: Electron binary for the native smoke
         run: node node_modules/electron/install.js
-      - run: npm run build -w @multai/runtime
+      - run: npm run build -w @pairloop/runtime
       - name: Runtime tests (real cmd.exe, process trees, NTFS paths)
-        run: npm test -w @multai/runtime
+        run: npm test -w @pairloop/runtime
       - name: Desktop typecheck and unit tests
         run: |
-          npm run typecheck -w @multai/desktop
+          npm run typecheck -w @pairloop/desktop
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npm test -w @multai/desktop
+          npm test -w @pairloop/desktop
       - name: Package NSIS installers (x64 and arm64)
         if: ${{ !cancelled() }}
         run: node apps/desktop/scripts/package.mjs --release --win
@@ -145,29 +145,29 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           $installer = Get-ChildItem apps/desktop/release/win -Filter '*x64.exe' | Select-Object -First 1
-          if (-not $installer) { $installer = Get-ChildItem apps/desktop/release/win -Filter 'MultAI-*.exe' | Where-Object Name -notmatch 'arm64' | Select-Object -First 1 }
+          if (-not $installer) { $installer = Get-ChildItem apps/desktop/release/win -Filter 'Pairloop-*.exe' | Where-Object Name -notmatch 'arm64' | Select-Object -First 1 }
           Start-Process $installer.FullName -ArgumentList '/S' -Wait
-          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter MultAI.exe | Select-Object -First 1
-          if (-not $exe) { throw 'MultAI.exe was not installed for this user.' }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Pairloop.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Pairloop.exe was not installed for this user.' }
           "PASS  installed without administrator rights at $($exe.FullName)"
-          "MULTAI_EXE=$($exe.FullName)" >> $env:GITHUB_ENV
-          "MULTAI_DIR=$($exe.DirectoryName)" >> $env:GITHUB_ENV
-          $command = (Get-ItemProperty 'HKCU:\Software\Classes\multai\shell\open\command').'(default)'
-          if ($command -notlike "*$($exe.FullName)*") { throw "multai:// is registered to: $command" }
-          "PASS  multai:// is registered to the installed app"
-          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\MultAI.lnk")) { throw 'No Start menu shortcut.' }
+          "PAIRLOOP_EXE=$($exe.FullName)" >> $env:GITHUB_ENV
+          "PAIRLOOP_DIR=$($exe.DirectoryName)" >> $env:GITHUB_ENV
+          $command = (Get-ItemProperty 'HKCU:\Software\Classes\pairloop\shell\open\command').'(default)'
+          if ($command -notlike "*$($exe.FullName)*") { throw "pairloop:// is registered to: $command" }
+          "PASS  pairloop:// is registered to the installed app"
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Pairloop.lnk")) { throw 'No Start menu shortcut.' }
           "PASS  Start menu shortcut created"
       - name: Installed app acceptance (links through the Windows shell)
         if: ${{ !cancelled() }}
-        run: node apps/desktop/scripts/platform-acceptance.mjs "$env:MULTAI_EXE" --os-open 'cmd /c start ""'
+        run: node apps/desktop/scripts/platform-acceptance.mjs "$env:PAIRLOOP_EXE" --os-open 'cmd /c start ""'
       - name: Development build for the native smoke (packaging left a release build)
         if: ${{ !cancelled() }}
-        run: npm run build -w @multai/desktop
+        run: npm run build -w @pairloop/desktop
       - name: Native smoke with DPAPI credential encryption
         if: ${{ !cancelled() }}
         env:
-          MULTAI_SERVICE_ORIGIN: https://api.multai.si
-          MULTAI_NATIVE_SMOKE_KEYRING: '1'
+          PAIRLOOP_SERVICE_ORIGIN: https://api.pairloop.si
+          PAIRLOOP_NATIVE_SMOKE_KEYRING: '1'
         run: |
           node apps/desktop/scripts/native-smoke.cjs | Tee-Object smoke.json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -176,21 +176,21 @@ jobs:
       - name: Silent uninstall keeps the user's data
         if: ${{ !cancelled() }}
         run: |
-          New-Item -ItemType Directory -Force "$env:APPDATA\dev.multai.desktop" | Out-Null
-          Set-Content "$env:APPDATA\dev.multai.desktop\keep.txt" 'user data'
-          $uninstaller = Get-ChildItem $env:MULTAI_DIR -Filter 'Uninstall*.exe' | Select-Object -First 1
+          New-Item -ItemType Directory -Force "$env:APPDATA\dev.pairloop.desktop" | Out-Null
+          Set-Content "$env:APPDATA\dev.pairloop.desktop\keep.txt" 'user data'
+          $uninstaller = Get-ChildItem $env:PAIRLOOP_DIR -Filter 'Uninstall*.exe' | Select-Object -First 1
           Start-Process $uninstaller.FullName -ArgumentList '/S' -Wait
           Start-Sleep 5
-          if (Test-Path $env:MULTAI_EXE) { throw 'MultAI.exe is still installed.' }
+          if (Test-Path $env:PAIRLOOP_EXE) { throw 'Pairloop.exe is still installed.' }
           "PASS  app removed"
-          if (Test-Path 'HKCU:\Software\Classes\multai') { throw 'multai:// is still registered after uninstall.' }
-          "PASS  multai:// registration removed"
-          if (-not (Test-Path "$env:APPDATA\dev.multai.desktop\keep.txt")) { throw 'Uninstall deleted the user data.' }
+          if (Test-Path 'HKCU:\Software\Classes\pairloop') { throw 'pairloop:// is still registered after uninstall.' }
+          "PASS  pairloop:// registration removed"
+          if (-not (Test-Path "$env:APPDATA\dev.pairloop.desktop\keep.txt")) { throw 'Uninstall deleted the user data.' }
           "PASS  sign-in data kept for a reinstall"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: multai-windows
+          name: pairloop-windows
           path: |
             smoke.json
             apps/desktop/release/win/*.exe

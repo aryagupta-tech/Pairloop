@@ -53,7 +53,7 @@ export async function registerCompanion(app: FastifyInstance, options: {director
     if (request.headers['if-none-match'] === asset.etag) return reply.code(304).send();
     return reply.type(asset.type).send(asset.body);
   };
-  const unavailable = (reply: FastifyReply) => reply.code(404).type('text/plain; charset=utf-8').send('The MultAI companion is not installed on this service.');
+  const unavailable = (reply: FastifyReply) => reply.code(404).type('text/plain; charset=utf-8').send('The Pairloop companion is not installed on this service.');
   app.get('/app', async (_request, reply) => reply.redirect('/app/', 308));
   app.get('/app/*', async (request, reply) => {
     const wanted = (request.params as {'*': string})['*'] ?? '';

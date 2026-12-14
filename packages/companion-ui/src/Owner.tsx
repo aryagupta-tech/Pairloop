@@ -3,7 +3,7 @@
 // the screen says "waiting for the desktop" until the desktop acknowledges it. Nothing is ever shown as
 // done because the phone sent it.
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {ApiError, type Account, type Me, describeStatus, formatPairingCode, hostAvailability, normalizePairingCode, personLabel, projectTimeline, type ApiClient, type ControlSession, type Controller, type ControllerState, type LedgerEntry, type WireEvent} from '@multai/companion-core';
+import {ApiError, type Account, type Me, describeStatus, formatPairingCode, hostAvailability, normalizePairingCode, personLabel, projectTimeline, type ApiClient, type ControlSession, type Controller, type ControllerState, type LedgerEntry, type WireEvent} from '@pairloop/companion-core';
 import {Banner, Button, Empty, Field, Header, StatusPill, Tabs, cx, errorText, relative, useConfirm} from './ui';
 import {useNow, usePoll} from './hooks';
 import {Timeline} from './Timeline';
@@ -70,7 +70,7 @@ export function OwnerSessions({controller, open, resume}: {controller: Controlle
   const info = state.info;
   return (
     <>
-      {poll.failing && <Banner tone="warn" title={poll.offline ? 'No connection' : 'Can’t reach MultAI'}>The desktop’s state below may be out of date.</Banner>}
+      {poll.failing && <Banner tone="warn" title={poll.offline ? 'No connection' : 'Can’t reach Pairloop'}>The desktop’s state below may be out of date.</Banner>}
       <p className="c-muted c-pad">Paired with <b>{info.pairing.hostName}</b> ({info.pairing.ownerName}) as <b>{info.pairing.deviceName}</b>{info.pairing.expiresAt ? ` until ${new Date(info.pairing.expiresAt).toLocaleString()}` : ''}.</p>
       {info.sessions.length === 0 ? <Empty title="No sessions">The desktop paired this phone for sessions that no longer exist.</Empty> : (
         <ul className="c-list" aria-label="Sessions you control">

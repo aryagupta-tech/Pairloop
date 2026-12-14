@@ -33,7 +33,7 @@ const timings = {durableWriteMs: [], approvedWriteMs: [], completedReplayMs: [],
 const counts = {approvedWrites: 0, completedReplaysWithoutRewrite: 0, unapprovedWritesBlocked: 0,
   changedWritesBlocked: 0, nonOwnerApprovalsBlocked: 0, interruptedReservationsHeld: 0,
   validControlsAcceptedByBothVerifiers: 0, mutatedControlsRejectedByBothVerifiers: 0};
-const root = await realpath(await mkdtemp(join(tmpdir(), 'multai-control-benchmark-')));
+const root = await realpath(await mkdtemp(join(tmpdir(), 'pairloop-control-benchmark-')));
 const scope = {serviceOrigin: 'https://benchmark.invalid', accountId: 'benchmark-owner', deviceId: 'benchmark-desktop'};
 const signal = new AbortController().signal;
 let journal;

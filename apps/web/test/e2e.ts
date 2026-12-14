@@ -96,10 +96,10 @@ async function scenario(engine: 'chromium' | 'webkit') {
     await remote.confirmPairing(offer.id, [sessionId]);
     await phone.getByRole('heading', {name: 'Owner control'}).waitFor({timeout: 10_000});
     const cookies = await owner.cookies();
-    const controllerCookie = cookies.find(cookie => cookie.name === 'multai_controller');
+    const controllerCookie = cookies.find(cookie => cookie.name === 'pairloop_controller');
     assert.ok(controllerCookie?.httpOnly, 'the owner credential is an HttpOnly cookie');
     assert.equal(controllerCookie?.sameSite, 'Strict');
-    assert.equal(await phone.evaluate(() => document.cookie.includes('multai_controller')), false, 'page script cannot read it');
+    assert.equal(await phone.evaluate(() => document.cookie.includes('pairloop_controller')), false, 'page script cannot read it');
     assert.equal(await phone.evaluate(() => Object.keys(localStorage).some(key => /credential/u.test(localStorage.getItem(key) ?? ''))), false);
   });
 
@@ -126,7 +126,7 @@ async function scenario(engine: 'chromium' | 'webkit') {
   });
 
   await step(`${label}: signed in as the owner too, the phone types a new prompt, picks it and starts it`, async () => {
-    await owner.addCookies([{name: 'multai_web_refresh', value: host.refresh, url: `${ORIGIN}/v1/web/auth`, httpOnly: true, sameSite: 'Strict'}]);
+    await owner.addCookies([{name: 'pairloop_web_refresh', value: host.refresh, url: `${ORIGIN}/v1/web/auth`, httpOnly: true, sameSite: 'Strict'}]);
     await phone.reload();
     if (!await phone.getByRole('heading', {name: 'New prompt'}).isVisible().catch(() => false)) {
       await snap(phone, `${engine}-after-reload`);
@@ -228,14 +228,14 @@ async function scenario(engine: 'chromium' | 'webkit') {
   await step(`${label}: revoking on the desktop ends owner control immediately`, async () => {
     await remote.revokePairing(pairingId);
     await phone.getByText('This phone was removed on the desktop', {exact: false}).waitFor({timeout: 20_000});
-    const status = await phone.evaluate(async () => (await fetch('/v1/controller/status', {headers: {'x-multai-client': 'web'}, credentials: 'same-origin'})).status);
+    const status = await phone.evaluate(async () => (await fetch('/v1/controller/status', {headers: {'x-pairloop-client': 'web'}, credentials: 'same-origin'})).status);
     assert.equal(status, 403);
   });
   await owner.close();
 
   // A teammate signed in with Google (synthetic): the refresh token is an HttpOnly cookie, as after a real sign-in.
   const collaboration = await browser.newContext({...profile});
-  await collaboration.addCookies([{name: 'multai_web_refresh', value: teammate.refresh, url: `${ORIGIN}/v1/web/auth`, httpOnly: true, sameSite: 'Strict'}]);
+  await collaboration.addCookies([{name: 'pairloop_web_refresh', value: teammate.refresh, url: `${ORIGIN}/v1/web/auth`, httpOnly: true, sameSite: 'Strict'}]);
   const invitation = await call(host, 'POST', `/v1/sessions/${sessionId}/invitations`, {expiresInSeconds: 3600});
   const join = await call(teammate, 'POST', '/v1/invitations/join', {token: invitation.invitation.token});
   await call(host, 'POST', `/v1/sessions/${sessionId}/join-requests/${join.requestId}/admit`, {role: 'collaborator'});
@@ -255,7 +255,7 @@ async function scenario(engine: 'chromium' | 'webkit') {
     await mate.getByText(xss).waitFor({timeout: 10_000});
     assert.equal(await mate.locator('img[src="x"]').count(), 0);
     assert.equal(await mate.getByRole('button', {name: 'Approve'}).count(), 0, 'no owner controls for a collaborator');
-    const denied = await mate.evaluate(async id => (await fetch(`/v1/controller/sessions/${id}`, {headers: {'x-multai-client': 'web'}})).status, sessionId);
+    const denied = await mate.evaluate(async id => (await fetch(`/v1/controller/sessions/${id}`, {headers: {'x-pairloop-client': 'web'}})).status, sessionId);
     assert.equal(denied, 403);
     await noHorizontalOverflow(mate, 'session');
     await snap(mate, `${engine}-collaborator`);

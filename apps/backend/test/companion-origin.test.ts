@@ -9,10 +9,10 @@ import {pkceChallenge, type OidcClient} from '../src/oidc.js';
 import type {Config} from '../src/config.js';
 import {createTestContext, seedActor, testConfig} from './helpers.js';
 
-const API='https://api.multai.test', WEB='https://app.multai.test';
-const config:Config={...testConfig,environment:'production',publicOrigin:API,companionWebOrigin:WEB,companionOrigins:['https://localhost'],desktopClientId:'multai-desktop',desktopCallbackUri:'multai://auth/callback',googleClientId:'synthetic-client',googleClientSecret:'synthetic-secret',googleRedirectUri:`${API}/v1/auth/google/callback`};
+const API='https://api.pairloop.test', WEB='https://app.pairloop.test';
+const config:Config={...testConfig,environment:'production',publicOrigin:API,companionWebOrigin:WEB,companionOrigins:['https://localhost'],desktopClientId:'pairloop-desktop',desktopCallbackUri:'pairloop://auth/callback',googleClientId:'synthetic-client',googleClientSecret:'synthetic-secret',googleRedirectUri:`${API}/v1/auth/google/callback`};
 const secret=()=>randomBytes(32).toString('base64url');
-const browser=(origin=WEB)=>({host:new URL(origin).host,origin,'x-multai-client':'web','sec-fetch-site':'same-origin'});
+const browser=(origin=WEB)=>({host:new URL(origin).host,origin,'x-pairloop-client':'web','sec-fetch-site':'same-origin'});
 const oidc:OidcClient={authorizationUrl(input){assert.equal(input.redirectUri,`${API}/v1/auth/google/callback`);const url=new URL('https://synthetic.invalid/authorize');url.searchParams.set('state',input.state);return url.href;},async exchange(input){assert.equal(input.redirectUri,`${API}/v1/auth/google/callback`);return{subject:'synthetic-dedicated-companion',displayName:'Synthetic companion'};}};
 const code=(url:string)=>{const parsed=new URL(url);return {flowId:parsed.hash.slice(8).split('.')[0]!,completionCode:parsed.hash.slice(8).split('.')[1]!};};
 const cookie=(reply:{headers:Record<string,unknown>})=>String(reply.headers['set-cookie']).split(';')[0]!;
@@ -30,7 +30,7 @@ async function begin(ctx:Awaited<ReturnType<typeof createTestContext>>){
 
 test('new browser sign-in is bound to the app Host, Origin and flow while Google stays on the API',async t=>{
   const ctx=await createTestContext({config,oidc});t.after(()=>ctx.close());
-  for(const headers of [browser(API),{...browser(),host:new URL(API).host},{...browser(),origin:'https://evil.invalid'},{...browser(),host:'evil.invalid','x-forwarded-host':new URL(WEB).host,'x-forwarded-origin':WEB},{...browser(),host:new URL(API).host,'x-forwarded-host':new URL(WEB).host,'x-forwarded-origin':WEB},{...browser(),'sec-fetch-site':'same-site'},{...browser(),'x-multai-client':'native'}]){
+  for(const headers of [browser(API),{...browser(),host:new URL(API).host},{...browser(),origin:'https://evil.invalid'},{...browser(),host:'evil.invalid','x-forwarded-host':new URL(WEB).host,'x-forwarded-origin':WEB},{...browser(),host:new URL(API).host,'x-forwarded-host':new URL(WEB).host,'x-forwarded-origin':WEB},{...browser(),'sec-fetch-site':'same-site'},{...browser(),'x-pairloop-client':'native'}]){
     const response=await ctx.app.inject({method:'POST',url:'/v1/web/auth/start',headers,payload:{codeChallenge:pkceChallenge(secret()+secret())}});
     assert.equal(response.statusCode,403,response.body);
   }
@@ -121,7 +121,7 @@ test('app-host controller cookies preserve confirmation, same-host CSRF and orig
   const view=await service.getPairing(owner.actor,pairing.id);
   await service.confirmPairing(owner.actor,pairing.id,{keyThumbprint:view.pairing.keyThumbprint,sessionIds:[sessionId]});
   assert.equal((await ctx.app.inject({method:'GET',url:'/v1/controller/status',headers:jar})).json().pairing.status,'active');
-  const getWithoutOrigin={host:new URL(WEB).host,'x-multai-client':'web','sec-fetch-site':'same-origin',cookie:cookie(claim)};
+  const getWithoutOrigin={host:new URL(WEB).host,'x-pairloop-client':'web','sec-fetch-site':'same-origin',cookie:cookie(claim)};
   assert.equal((await ctx.app.inject({method:'GET',url:'/v1/controller/status',headers:getWithoutOrigin})).statusCode,200);
   for(const headers of [{...jar,host:new URL(API).host},{...jar,origin:API},{...jar,'sec-fetch-site':'same-site'},{...getWithoutOrigin,host:'evil.invalid','x-forwarded-host':new URL(WEB).host}])assert.equal((await ctx.app.inject({method:'GET',url:'/v1/controller/status',headers})).statusCode,403);
   assert.equal((await ctx.app.inject({method:'POST',url:'/v1/controller/unpair',headers:{...jar,host:new URL(API).host},payload:{}})).statusCode,403,'rejected origin cannot revoke a valid pairing');

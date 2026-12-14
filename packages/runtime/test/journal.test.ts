@@ -37,7 +37,7 @@ function throwsCode(operation: () => unknown, code: string): void {
 }
 
 function fixture(t: {after: (cleanup: () => void) => void}) {
-  const directory = mkdtempSync(join(tmpdir(), 'multai-journal-test-'));
+  const directory = mkdtempSync(join(tmpdir(), 'pairloop-journal-test-'));
   const filename = join(directory, 'execution.sqlite');
   let now = baseTime;
   let journal = new ExecutionJournal(filename, scope, () => now);
@@ -204,7 +204,7 @@ test('one journal connection owns execution and account, device and service scop
 });
 
 test('journal permissions are private during initialization even with a permissive umask', {skip: !posixModes && 'Windows has no POSIX mode bits; the journal lives in the per-user profile instead.'}, t => {
-  const directory = mkdtempSync(join(tmpdir(), 'multai-journal-permissions-'));
+  const directory = mkdtempSync(join(tmpdir(), 'pairloop-journal-permissions-'));
   const filename = join(directory, 'execution.sqlite');
   let journal: ExecutionJournal | undefined;
   t.after(() => {journal?.close(); rmSync(directory, {recursive: true, force: true});});
@@ -234,7 +234,7 @@ test('journal permissions are private during initialization even with a permissi
 });
 
 test('journal creation rejects a symbolic link or directory without modifying its target', t => {
-  const directory = mkdtempSync(join(tmpdir(), 'multai-journal-path-'));
+  const directory = mkdtempSync(join(tmpdir(), 'pairloop-journal-path-'));
   t.after(() => rmSync(directory, {recursive: true, force: true}));
   const target = join(directory, 'unrelated.txt');
   const link = join(directory, 'execution.sqlite');

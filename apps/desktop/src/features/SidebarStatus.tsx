@@ -23,7 +23,7 @@ function resets(at: number | undefined, now: number): string {
 const tone = (remaining: number) => (remaining <= 10 ? 'is-danger' : remaining <= 30 ? 'is-warn' : '');
 
 /**
- * A row of small circles at the bottom of the sidebar: a newer MultAI, context left in this chat, plan usage
+ * A row of small circles at the bottom of the sidebar: a newer Pairloop, context left in this chat, plan usage
  * left, approvals waiting and agents working. Each shows only when it has something to say.
  */
 export function SidebarStatus() {
@@ -42,7 +42,7 @@ export function SidebarStatus() {
   return (
     <div className="sidebar-status" role="group" aria-label="Status">
       {update && (
-        <button type="button" className="status-circle is-update" title={`MultAI ${update.version} is available. Click to download.`} aria-label={`Download MultAI ${update.version}`} onClick={() => window.open(update.url, '_blank')}>
+        <button type="button" className="status-circle is-update" title={`Pairloop ${update.version} is available. Click to download.`} aria-label={`Download Pairloop ${update.version}`} onClick={() => window.open(update.url, '_blank')}>
           <Download size={14} strokeWidth={2.2} aria-hidden />
         </button>
       )}
@@ -132,8 +132,8 @@ function usePlans(): Plan[] {
     void refresh();
     const timer = setInterval(() => void refresh(), 20_000);
     const changed = () => void refresh();
-    window.addEventListener('multai:selection-changed', changed);
-    return () => { stopped = true; clearInterval(timer); window.removeEventListener('multai:selection-changed', changed); };
+    window.addEventListener('pairloop:selection-changed', changed);
+    return () => { stopped = true; clearInterval(timer); window.removeEventListener('pairloop:selection-changed', changed); };
   }, []);
   return plans;
 }

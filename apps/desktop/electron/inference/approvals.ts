@@ -1,6 +1,6 @@
 // Host approvals in the conversation instead of a native dialog. The main process decides what
 // may run on its own (access.ts); everything else becomes a card only the original host can answer.
-import type {ActionDescriptor} from '@multai/runtime';
+import type {ActionDescriptor} from '@pairloop/runtime';
 import type {HostApproval} from '../../src/bridge/execution';
 import {ACCESS_LEVELS, needsHost, type AccessLevel} from './access';
 

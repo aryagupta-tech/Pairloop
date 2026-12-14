@@ -9,7 +9,7 @@ const version=Object.fromEntries((await readFile(properties,'utf8')).trim().spli
 const file=`pairloop-companion-${version.versionName}.apk`;
 if(!/^pairloop-companion-\d+\.\d+\.\d+\.apk$/u.test(file))throw new Error('Invalid Android release version.');
 const manifest=JSON.parse(await readFile(path.join(releases,`${file}.json`),'utf8'));
-if(manifest.file!==file||manifest.applicationId!=='si.multai.companion'||manifest.service!=='https://api.multai.si'
+if(manifest.file!==file||manifest.applicationId!=='si.pairloop.companion'||manifest.service!=='https://api.pairloop.si'
   ||manifest.versionName!==version.versionName||manifest.versionCode!==Number(version.versionCode)
   ||manifest.sourceDirty!==false||!/^[a-f0-9]{40}$/u.test(manifest.sourceCommit??'')
   ||manifest.signingCertificateSha256!=='72:E3:60:27:AE:1C:6C:A8:F9:75:A3:F8:95:EA:11:A6:78:84:80:FF:0C:19:B9:C9:F1:3F:1C:E7:7F:F3:7B:7B'){

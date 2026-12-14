@@ -1,7 +1,7 @@
-// Small, accessible building blocks in MultAI's black-and-white style. Text is always rendered as
+// Small, accessible building blocks in Pairloop's black-and-white style. Text is always rendered as
 // text: nothing from the service is ever inserted as HTML.
 import {useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode} from 'react';
-import {ApiError, type StatusView} from '@multai/companion-core';
+import {ApiError, type StatusView} from '@pairloop/companion-core';
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
 

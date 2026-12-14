@@ -15,10 +15,10 @@ export function requestTargetsOrigin(request: FastifyRequest, origin: string): b
 export function requireBrowserOrigin(request: FastifyRequest, allowed: readonly string[], clientHeader = true): string {
   const target = allowed.find(origin => requestTargetsOrigin(request, origin));
   const origin = request.headers.origin, site = request.headers['sec-fetch-site'];
-  if (!target || (clientHeader && request.headers['x-multai-client'] !== 'web') ||
+  if (!target || (clientHeader && request.headers['x-pairloop-client'] !== 'web') ||
       (origin !== undefined && origin !== target) || (site !== undefined && site !== 'same-origin') ||
       (origin === undefined && request.method !== 'GET' && request.method !== 'HEAD')) {
-    throw new ApiError(403, 'origin_denied', 'Open MultAI from its own address.');
+    throw new ApiError(403, 'origin_denied', 'Open Pairloop from its own address.');
   }
   return target;
 }

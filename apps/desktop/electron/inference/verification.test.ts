@@ -9,7 +9,7 @@ import {checkRequirements,sourceRevision,type VerificationCriterion} from './ver
 const roots:string[]=[];
 afterEach(async()=>{await Promise.all(roots.splice(0).map(root=>rm(root,{recursive:true,force:true})));});
 async function workspace(git=false){
-  const root=await realpath(await mkdtemp(join(tmpdir(),'multai-proof-')));roots.push(root);
+  const root=await realpath(await mkdtemp(join(tmpdir(),'pairloop-proof-')));roots.push(root);
   if(git){execFileSync('git',['init','-q'],{cwd:root});execFileSync('git',['config','user.name','Synthetic Verification'],{cwd:root});execFileSync('git',['config','user.email','verification@example.invalid'],{cwd:root});}
   return root;
 }

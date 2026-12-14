@@ -12,8 +12,8 @@ import { createTestContext } from './helpers.js';
 
 const syntheticConfig: Config = {
   environment: 'test', trustedProxies: [], host: '127.0.0.1', port: 4310,
-  databaseUrl: 'postgres://synthetic.invalid/multai',
-  publicOrigin: 'http://127.0.0.1:4310', desktopCallbackUri: 'multai-dev://auth/callback', desktopClientId: 'multai-desktop-development',
+  databaseUrl: 'postgres://synthetic.invalid/pairloop',
+  publicOrigin: 'http://127.0.0.1:4310', desktopCallbackUri: 'pairloop-dev://auth/callback', desktopClientId: 'pairloop-desktop-development',
   googleClientId: 'synthetic-client', googleClientSecret: 'synthetic-secret',
   googleRedirectUri: 'http://127.0.0.1:4310/v1/auth/google/callback',
 };
@@ -54,14 +54,14 @@ test('synthetic OIDC completion requires the initiating desktop proof and is one
   const state = new URL(start.authorizationUrl).searchParams.get('state')!;
   const callback = new URL(await auth.callback(state, 'synthetic-code'));
   assert.equal(callback.origin, 'null');
-  assert.equal(callback.protocol, 'multai-dev:');
+  assert.equal(callback.protocol, 'pairloop-dev:');
   assert.equal(callback.hostname, 'auth');
   assert.equal(callback.pathname, '/callback');
   const input = {
     flowId: start.flowId, completionCode: callback.searchParams.get('completionCode')!,
     codeVerifier: verifier, deviceName: 'Synthetic desktop',
   };
-  const changedCallback = new AuthService(context.db, { ...syntheticConfig, desktopCallbackUri: 'multai-dev://auth/changed' }, syntheticOidc());
+  const changedCallback = new AuthService(context.db, { ...syntheticConfig, desktopCallbackUri: 'pairloop-dev://auth/changed' }, syntheticOidc());
   await assert.rejects(changedCallback.exchange(input), rejectedWith('invalid_flow'));
   const changedClient = new AuthService(context.db, { ...syntheticConfig, googleClientId: 'changed-synthetic-client' }, syntheticOidc());
   await assert.rejects(changedClient.exchange(input), rejectedWith('invalid_flow'));
@@ -220,16 +220,16 @@ test('unconfigured real Google sign-in is unavailable and cannot become a develo
 });
 
 test('sign-in completion page opens the app with an escaped link and runs no script', () => {
-  const page = signInCompletePage('multai-dev://auth/callback?flowId=a&completionCode="<x>');
-  assert.match(page, /content="0;url=multai-dev:\/\/auth\/callback\?flowId=a&#38;completionCode=&#34;&#60;x&#62;"/);
-  assert.match(page, /href="multai-dev:\/\/auth\/callback\?flowId=a&#38;completionCode=&#34;&#60;x&#62;"/);
+  const page = signInCompletePage('pairloop-dev://auth/callback?flowId=a&completionCode="<x>');
+  assert.match(page, /content="0;url=pairloop-dev:\/\/auth\/callback\?flowId=a&#38;completionCode=&#34;&#60;x&#62;"/);
+  assert.match(page, /href="pairloop-dev:\/\/auth\/callback\?flowId=a&#38;completionCode=&#34;&#60;x&#62;"/);
   assert.doesNotMatch(page, /<script/i);
   assert.doesNotMatch(page, /"<x>/);
 });
 
-test('the release identity signs in with multai:// and cannot complete a development flow', async (t) => {
+test('the release identity signs in with pairloop:// and cannot complete a development flow', async (t) => {
   const context = await createTestContext(); t.after(context.close);
-  const releaseConfig: Config = { ...syntheticConfig, environment: 'production', desktopCallbackUri: 'multai://auth/callback', desktopClientId: 'multai-desktop' };
+  const releaseConfig: Config = { ...syntheticConfig, environment: 'production', desktopCallbackUri: 'pairloop://auth/callback', desktopClientId: 'pairloop-desktop' };
   const release = new AuthService(context.db, releaseConfig, syntheticOidc());
   const { tokens } = await signIn(release);
   assert.equal(typeof tokens.accessToken, 'string');
@@ -238,7 +238,7 @@ test('the release identity signs in with multai:// and cannot complete a develop
   const codeVerifier = randomBytes(32).toString('base64url');
   const start = await development.start(pkceChallenge(codeVerifier));
   const callback = new URL(await development.callback(new URL(start.authorizationUrl).searchParams.get('state')!, 'synthetic-code'));
-  assert.equal(callback.protocol, 'multai-dev:');
+  assert.equal(callback.protocol, 'pairloop-dev:');
   const input = { flowId: start.flowId, completionCode: callback.searchParams.get('completionCode')!, codeVerifier, deviceName: 'Synthetic desktop' };
   await assert.rejects(release.exchange(input), rejectedWith('invalid_flow'));
 });
@@ -267,7 +267,7 @@ test('the Google callback always answers the browser with a page, never JSON', a
   const first = await get(`state=${issued}&code=synthetic&iss=https%3A%2F%2Faccounts.google.com&scope=openid`);
   assert.equal(first.statusCode, 200);
   assert.match(first.body, /You’re signed in/);
-  assert.match(first.body, /url=multai-dev:\/\/auth\/callback\?flowId=/);
+  assert.match(first.body, /url=pairloop-dev:\/\/auth\/callback\?flowId=/);
   const replay = await get(`state=${issued}&code=synthetic`);
   assert.equal(replay.statusCode, 401);
   assert.match(replay.body, /expired/);

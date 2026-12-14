@@ -79,9 +79,9 @@ The service relays the shared conversation and decisions. Code, keys, the termin
 
 Add a git repository as a project and start a chat in it. The agent never edits your checkout directly:
 
-- **Its own branch.** Each chat gets a git worktree on a `multai/<title>-<id>` branch, outside your folder.
+- **Its own branch.** Each chat gets a git worktree on a `pairloop/<title>-<id>` branch, outside your folder.
 - **Start from what you see.** If you have uncommitted changes, choose *My uncommitted changes* and they become the session's starting point. Your folder, index and stash are left exactly as they were.
-- **Project notes.** `AGENTS.md`, `MULTAI.md` or `CLAUDE.md` at the repository root is given to the agent as guidance.
+- **Project notes.** `AGENTS.md`, `PAIRLOOP.md` or `CLAUDE.md` at the repository root is given to the agent as guidance.
 - **Review.** The Changes tab shows the live diff of the agent's work, with undo per file.
 - **Three ways out, all host-only:**
   - *Keep on branch* commits it to the session branch;
@@ -100,7 +100,7 @@ Add a git repository as a project and start a chat in it. The agent never edits 
 - **`@` files.** Type `@` to pick a file or folder from the project. Its current contents go to the agent with your instruction, so it doesn't have to search for it.
 - **`/` commands.** `/plan` and `/build` switch modes, `/review`, `/test`, `/explain` and `/init` give the agent a ready-made task, and `/compact`, `/undo`, `/diff`, `/terminal`, `/pr`, `/brief`, `/skills`, `/new` and `/help` act in the app. Saved prompts show up here too.
 - **`!` commands.** `!npm test` runs in the chat's terminal instead of going to the agent.
-- **Skills.** Reusable instructions in a `SKILL.md` with a name and description: from the repository (`.multai/skills/<name>/`, or an existing `.claude/skills/`) or your own, made in *Manage skills*. The agent sees each skill's description and loads it when a request matches; `/<name>` uses one directly.
+- **Skills.** Reusable instructions in a `SKILL.md` with a name and description: from the repository (`.pairloop/skills/<name>/`, or an existing `.claude/skills/`) or your own, made in *Manage skills*. The agent sees each skill's description and loads it when a request matches; `/<name>` uses one directly.
 - **Live plan.** For work with several steps the agent posts a checklist that everyone in the session sees and that updates as it goes.
 - **Context meter and compaction.** A ring shows how full the agent's input was on the last run. `/compact` (or a click on the ring) summarizes the conversation so later runs start from the summary, and it's posted as a brief so teammates see what the agent remembers. Long chats compact automatically before they run out of room.
 - **Run on send.** Your own instructions start the agent right away; teammates' still wait for you. Switch it off in Settings.
@@ -244,12 +244,12 @@ npm run dev:backend
 In another terminal:
 
 ~~~sh
-npm run build --workspace @multai/runtime
+npm run build --workspace @pairloop/runtime
 node node_modules/electron/install.js
-npm run dev --workspace @multai/desktop
+npm run dev --workspace @pairloop/desktop
 ~~~
 
-Sign in with Google, open **Settings → Models & accounts**, sign in with ChatGPT or paste an API key, start a chat and choose **Run instruction**. Invitations use HTTPS links to the browser companion. Release builds talk to the hosted collaboration service and use `multai://auth/callback` for native sign-in; development builds use the local service and `multai-dev://auth/callback`.
+Sign in with Google, open **Settings → Models & accounts**, sign in with ChatGPT or paste an API key, start a chat and choose **Run instruction**. Invitations use HTTPS links to the browser companion. Release builds talk to the hosted collaboration service and use `pairloop://auth/callback` for native sign-in; development builds use the local service and `pairloop-dev://auth/callback`.
 
 ## Tests
 
@@ -258,7 +258,7 @@ The repository has 69 automated test files and three CI workflows. Current relea
 ~~~sh
 npm run typecheck
 npm run test:integration   # backend + runtime against a disposable PostgreSQL
-npm test --workspace @multai/desktop
+npm test --workspace @pairloop/desktop
 ~~~
 
 The **Desktop on Windows and Linux** workflow builds the installers, installs them, and checks launch, the hosted service, OS link routing, single instance, OS credential encryption and uninstall.

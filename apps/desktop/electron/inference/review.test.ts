@@ -1,12 +1,12 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {randomUUID} from 'node:crypto';
-import type {RunAgentOptions} from '@multai/runtime';
+import type {RunAgentOptions} from '@pairloop/runtime';
 import {HostCoordinator} from './coordinator';
 import type {ProjectRegistry} from './projects';
 import type {McpHost} from './mcp';
 const runtime=vi.hoisted(()=>({run:vi.fn()}));
-vi.mock('@multai/runtime',async()=>({...await vi.importActual<typeof import('@multai/runtime')>('@multai/runtime'),runAgent:runtime.run}));
-vi.mock('electron',()=>({app:{getPath:()=>'/tmp/multai-review-unused'},shell:{openExternal:vi.fn()},safeStorage:{isEncryptionAvailable:()=>false}}));
+vi.mock('@pairloop/runtime',async()=>({...await vi.importActual<typeof import('@pairloop/runtime')>('@pairloop/runtime'),runAgent:runtime.run}));
+vi.mock('electron',()=>({app:{getPath:()=>'/tmp/pairloop-review-unused'},shell:{openExternal:vi.fn()},safeStorage:{isEncryptionAvailable:()=>false}}));
 afterEach(()=>{runtime.run.mockReset();});
 function fixture(){
   const input={sessionId:randomUUID(),connectionId:randomUUID(),model:'fixture-model'},first=randomUUID(),second=randomUUID();
@@ -14,7 +14,7 @@ function fixture(){
   const state={generation:1};
   const account={origin:'https://synthetic.invalid',get accountGeneration(){return state.generation;},identitySnapshot:async()=>({userId:first,deviceId:first,generation:state.generation}),request:vi.fn(async(_method:string,_path:string,_body?:unknown):Promise<unknown>=>context)};
   const connections={resolve:vi.fn(async()=>({kind:'openai' as const,apiKey:'synthetic-private-key'})),models:vi.fn(async()=>[{id:input.model,name:'Fixture'}])};
-  const host=new HostCoordinator({account,connections,projects:{} as ProjectRegistry,mcp:{} as McpHost,dataDirectory:()=>'/tmp/multai-review-unused',confirm:vi.fn(async()=>false),emit:vi.fn()});
+  const host=new HostCoordinator({account,connections,projects:{} as ProjectRegistry,mcp:{} as McpHost,dataDirectory:()=>'/tmp/pairloop-review-unused',confirm:vi.fn(async()=>false),emit:vi.fn()});
   const answer={summary:'Possible sign-in disagreement',possibleConflicts:[{instructionIds:[first,second],explanation:'Guest checkout differs from mandatory registration.'}],options:[{label:'Offer accounts',text:'Allow guest checkout and offer account creation after purchase.'}]};
   runtime.run.mockImplementation(async(options:RunAgentOptions)=>{await options.beforeRequest?.(options.signal);return {text:JSON.stringify(answer),iterations:1};});
   return {input,context,state,account,connections,host,answer};

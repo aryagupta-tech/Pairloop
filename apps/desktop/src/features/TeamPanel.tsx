@@ -13,7 +13,7 @@ import { Composer } from './Composer';
 type TeamMessage = Extract<TimelineItem, { type: 'message' }>;
 export const isTeamMessage = (item: TimelineItem): item is TeamMessage => item.type === 'message' && item.kind === 'discussion';
 
-const seenKey = () => `multai.team-seen.v1:${useApp.getState().account?.id ?? 'signed-out'}`;
+const seenKey = () => `pairloop.team-seen.v1:${useApp.getState().account?.id ?? 'signed-out'}`;
 export function readSeen(): Record<string, number> {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(seenKey()) ?? '{}');
@@ -28,7 +28,7 @@ export const useTeam = create<TeamState>()(() => ({ open: false, seen: readSeen(
 export function setTeamOpen(open: boolean): void {
   if (open) useApp.getState().setInspector(false);
   useTeam.setState({ open });
-  if (open) requestAnimationFrame(() => window.dispatchEvent(new Event('multai:focus-team')));
+  if (open) requestAnimationFrame(() => window.dispatchEvent(new Event('pairloop:focus-team')));
 }
 useApp.subscribe((state, previous) => {
   if (state.inspectorOpen && !previous.inspectorOpen && useTeam.getState().open) useTeam.setState({ open: false });

@@ -43,7 +43,7 @@ export function ChatGPTPlanWelcome({api,connections}:{api:Pick<InferenceConnecti
   return <dialog ref={dialog} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} className="plan-welcome" onCancel={event=>{event.preventDefault();void acknowledge();}} onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();void acknowledge();}}}>
     <div className="plan-welcome-body">
       <h2 id={`${id}-title`}>You’re using your ChatGPT plan</h2>
-      <p id={`${id}-description`}>Eligible AI requests in MultAI use your ChatGPT plan or available credits. You can review usage and manage limits in ChatGPT settings.</p>
+      <p id={`${id}-description`}>Eligible AI requests in Pairloop use your ChatGPT plan or available credits. You can review usage and manage limits in ChatGPT settings.</p>
       <ChatGPTPlanUsage api={api} active={false}/>
       {error&&<p role="alert" className="plan-usage-error">{error}</p>}
       <Button variant="primary" onClick={()=>void acknowledge()} disabled={busy}>{busy?'Saving…':'Got it'}</Button>

@@ -15,17 +15,17 @@ const stage = path.join(root, 'release', 'stage');
 const out = path.join(root, 'release');
 const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 const electronVersion = createRequire(import.meta.url)('electron/package.json').version;
-// --release packages the public identity (multai:// links, hosted service); the default stays a
+// --release packages the public identity (pairloop:// links, hosted service); the default stays a
 // development build that can be installed beside it.
 const release = process.argv.includes('--release');
 const target = process.argv.includes('--win') ? 'win32' : process.argv.includes('--linux') ? 'linux' : process.platform;
 const identity = release
-  ? { bundleId: 'dev.multai.desktop', copyright: 'Copyright © 2026 MultAI', linkName: 'MultAI links', scheme: 'multai' }
-  : { bundleId: 'dev.multai.desktop.development', copyright: 'MultAI development build', linkName: 'MultAI development links', scheme: 'multai-dev' };
+  ? { bundleId: 'dev.pairloop.desktop', copyright: 'Copyright © 2026 Pairloop', linkName: 'Pairloop links', scheme: 'pairloop' }
+  : { bundleId: 'dev.pairloop.desktop.development', copyright: 'Pairloop development build', linkName: 'Pairloop development links', scheme: 'pairloop-dev' };
 
 // npm is a .cmd script on Windows, which Node only starts through a shell.
 // The app bundles the runtime's compiled output, so build it first; otherwise a stale copy ships.
-execFileSync('npm', ['run', 'build', '--workspace', '@multai/runtime'], { cwd: path.resolve(root, '../..'), stdio: 'inherit', shell: process.platform === 'win32' });
+execFileSync('npm', ['run', 'build', '--workspace', '@pairloop/runtime'], { cwd: path.resolve(root, '../..'), stdio: 'inherit', shell: process.platform === 'win32' });
 execFileSync('npm', ['run', release ? 'build:release' : 'build'], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
 
 await rm(stage, { recursive: true, force: true });
@@ -36,14 +36,14 @@ const notices = await createThirdPartyNotices({ desktopRoot: root, repositoryRoo
 await cp(path.join(repositoryRoot, 'LICENSE'), path.join(stage, 'LICENSE'));
 await writeFile(path.join(stage, 'THIRD_PARTY_NOTICES.txt'), notices.content);
 await writeFile(path.join(stage, 'package.json'), JSON.stringify({
-  name: 'multai-desktop',
-  productName: 'MultAI',
+  name: 'pairloop-desktop',
+  productName: 'Pairloop',
   version: pkg.version,
   private: true,
   description: 'Work on one AI coding session together.',
   // The .deb maintainer field requires an address.
-  author: { name: 'MultAI', email: 'noreply@multai.si' },
-  homepage: 'https://multai.si',
+  author: { name: 'Pairloop', email: 'noreply@pairloop.si' },
+  homepage: 'https://pairloop.si',
   main: 'dist/electron/main.cjs',
 }, null, 2));
 
@@ -86,22 +86,22 @@ if (target !== 'darwin') {
     publish: 'never',
     config: {
       appId: identity.bundleId,
-      productName: 'MultAI',
-      executableName: linux ? 'multai' : 'MultAI',
+      productName: 'Pairloop',
+      executableName: linux ? 'pairloop' : 'Pairloop',
       copyright: identity.copyright,
       electronVersion,
       asar: true,
       npmRebuild: false,
       directories: { output: path.join(out, linux ? 'linux' : 'win'), buildResources: path.join(root, 'build') },
       files: ['dist/**/*', 'package.json'],
-      extraFiles: [{ from: 'LICENSE', to: 'LICENSE.multai.txt' }, 'THIRD_PARTY_NOTICES.txt'],
-      artifactName: release ? 'MultAI-${version}-${arch}.${ext}' : 'MultAI-dev-${version}-${arch}.${ext}',
-      // Registers multai:// in the Linux desktop entry (MimeType); Windows uses installer.nsh above.
+      extraFiles: [{ from: 'LICENSE', to: 'LICENSE.pairloop.txt' }, 'THIRD_PARTY_NOTICES.txt'],
+      artifactName: release ? 'Pairloop-${version}-${arch}.${ext}' : 'Pairloop-dev-${version}-${arch}.${ext}',
+      // Registers pairloop:// in the Linux desktop entry (MimeType); Windows uses installer.nsh above.
       protocols: [{ name: identity.linkName, schemes: [identity.scheme] }],
       win: { icon: path.join(root, 'build', 'icon.png'), signAndEditExecutable: true },
       // Per-user install: no administrator prompt, and uninstalling keeps the user's sign-in data.
-      nsis: { oneClick: false, perMachine: false, allowElevation: false, allowToChangeInstallationDirectory: false, deleteAppDataOnUninstall: false, createDesktopShortcut: true, shortcutName: 'MultAI', include: nsisInclude },
-      linux: { icon: path.join(root, 'build', 'icon.png'), category: 'Development', synopsis: 'Work on one AI coding session together.', maintainer: 'MultAI <noreply@multai.si>', desktop: { entry: { StartupWMClass: 'MultAI' } } },
+      nsis: { oneClick: false, perMachine: false, allowElevation: false, allowToChangeInstallationDirectory: false, deleteAppDataOnUninstall: false, createDesktopShortcut: true, shortcutName: 'Pairloop', include: nsisInclude },
+      linux: { icon: path.join(root, 'build', 'icon.png'), category: 'Development', synopsis: 'Work on one AI coding session together.', maintainer: 'Pairloop <noreply@pairloop.si>', desktop: { entry: { StartupWMClass: 'Pairloop' } } },
       deb: { depends: ['libgtk-3-0 | libgtk-3-0t64', 'libnotify4', 'libnss3', 'libxss1', 'libxtst6', 'xdg-utils', 'libatspi2.0-0 | libatspi2.0-0t64', 'libuuid1', 'libsecret-1-0'] },
     },
   });
@@ -114,8 +114,8 @@ const iconPath = path.join(root, 'build', 'icon.icns');
 const [appDir] = await packager({
   dir: stage,
   out,
-  name: 'MultAI',
-  executableName: 'MultAI',
+  name: 'Pairloop',
+  executableName: 'Pairloop',
   appBundleId: identity.bundleId,
   appVersion: pkg.version,
   appCopyright: identity.copyright,
@@ -127,21 +127,21 @@ const [appDir] = await packager({
   arch: process.arch,
   ...(await exists(iconPath) ? { icon: iconPath } : {}),
   protocols: [{ name: identity.linkName, schemes: [identity.scheme] }],
-  extendInfo: { LSApplicationCategoryType: 'public.app-category.developer-tools', NSMicrophoneUsageDescription: 'MultAI uses the microphone only while you record a voice instruction.' },
+  extendInfo: { LSApplicationCategoryType: 'public.app-category.developer-tools', NSMicrophoneUsageDescription: 'Pairloop uses the microphone only while you record a voice instruction.' },
 });
 // Keep readable standalone copies beside the application as well as inside app.asar.
-await cp(path.join(stage, 'LICENSE'), path.join(appDir, 'LICENSE.multai.txt'));
+await cp(path.join(stage, 'LICENSE'), path.join(appDir, 'LICENSE.pairloop.txt'));
 await cp(path.join(stage, 'THIRD_PARTY_NOTICES.txt'), path.join(appDir, 'THIRD_PARTY_NOTICES.txt'));
 
 if (process.platform === 'darwin') {
-  const app = path.join(appDir, 'MultAI.app');
+  const app = path.join(appDir, 'Pairloop.app');
   // Ad-hoc signature: required for Apple Silicon to launch a locally built app. This is not a
   // Developer ID signature and says nothing about trust for downloaded copies.
   execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'inherit' });
 }
 
 // Provenance: record what was packaged from which source state.
-const asar = path.join(appDir, process.platform === 'darwin' ? 'MultAI.app/Contents/Resources/app.asar' : 'resources/app.asar');
+const asar = path.join(appDir, process.platform === 'darwin' ? 'Pairloop.app/Contents/Resources/app.asar' : 'resources/app.asar');
 await writeFile(path.join(appDir, 'build-manifest.json'), JSON.stringify({
   ...provenance(`${process.platform}-${process.arch}`),
   appAsarSha256: createHash('sha256').update(await readFile(asar)).digest('hex'),

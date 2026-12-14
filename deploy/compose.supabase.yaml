@@ -1,7 +1,7 @@
 # Production with a managed Supabase database: only the API and the HTTPS proxy run on the host.
-# Secrets: database-url (pooler URL for the multai_service role), database-ca (Supabase root
+# Secrets: database-url (pooler URL for the pairloop_service role), database-ca (Supabase root
 # certificate, deploy/supabase-prod-ca-2021.crt), google-client-id, google-client-secret.
-name: multai-${RESOURCE_ID:?Set a fresh resource id}
+name: pairloop-${RESOURCE_ID:?Set a fresh resource id}
 
 x-bounded-logs: &bounded-logs
   driver: json-file
@@ -31,7 +31,7 @@ services:
       HOST: 0.0.0.0
       PORT: "4310"
       PUBLIC_ORIGIN: https://${COLLABORATION_DOMAIN:?Set the collaboration domain}
-      COMPANION_WEB_ORIGIN: https://${COMPANION_DOMAIN:-app.multai.si}
+      COMPANION_WEB_ORIGIN: https://${COMPANION_DOMAIN:-app.pairloop.si}
       NODE_OPTIONS: --max-old-space-size=256
       # The proxy reaches the backend over either network; only it can set the client address.
       TRUST_PROXY: 172.30.0.0/24,172.31.0.0/24
@@ -59,7 +59,7 @@ services:
     cpus: 0.2
     environment:
       COLLABORATION_DOMAIN: ${COLLABORATION_DOMAIN:?Set the collaboration domain}
-      COMPANION_DOMAIN: ${COMPANION_DOMAIN:-app.multai.si}
+      COMPANION_DOMAIN: ${COMPANION_DOMAIN:-app.pairloop.si}
     ports:
       - "80:8080"
       - "443:8443"

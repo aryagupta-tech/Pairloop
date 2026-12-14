@@ -1,8 +1,8 @@
 {
-  "name": "@multai/desktop",
+  "name": "@pairloop/desktop",
   "version": "0.1.0",
   "private": true,
-  "description": "MultAI desktop shell and renderer",
+  "description": "Pairloop desktop shell and renderer",
   "license": "MIT",
   "type": "module",
   "main": "dist/electron/main.cjs",
@@ -19,8 +19,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@multai/companion-core": "0.1.0",
-    "@multai/runtime": "0.0.0-dev.1",
+    "@pairloop/companion-core": "0.1.0",
+    "@pairloop/runtime": "0.0.0-dev.1",
     "jose": "6.2.13",
     "lucide-react": "1.60.0",
     "react": "19.3.1",

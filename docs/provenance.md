@@ -12,7 +12,7 @@ Current upstream documentation was checked before selecting the implementation:
 - [Official ChatGPT client registration](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) and [account-specific inference](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference): dynamic public-client registration, verified scope/identity and the public Responses API.
 - [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling), [Claude streaming](https://platform.claude.com/docs/en/build-with-claude/streaming), and [Moonshot provider configuration](https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/configuration/providers.md): explicit protocol adapters, not unmanaged native agents.
 
-Direct package versions and published licenses were inspected through npm metadata and installed package manifests. Transitive versions, integrity hashes and registry source locations are recorded in `package-lock.json`. Dependencies were installed with lifecycle scripts disabled. These licenses apply to the respective third-party packages, not to the new MultAI source.
+Direct package versions and published licenses were inspected through npm metadata and installed package manifests. Transitive versions, integrity hashes and registry source locations are recorded in `package-lock.json`. Dependencies were installed with lifecycle scripts disabled. These licenses apply to the respective third-party packages, not to the new Pairloop source.
 
 | Package | Version | License | Purpose |
 | --- | --- | --- | --- |

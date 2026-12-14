@@ -43,7 +43,7 @@ export function Welcome({ onDemoSignIn }: { onDemoSignIn: () => void }) {
       return;
     }
     if (!getBridge()) {
-      setError('Sign-in needs the MultAI desktop app. It isn’t available in a browser preview.');
+      setError('Sign-in needs the Pairloop desktop app. It isn’t available in a browser preview.');
       return;
     }
     setBusy(true);
@@ -149,7 +149,7 @@ export function Welcome({ onDemoSignIn }: { onDemoSignIn: () => void }) {
             {health && !health.reachable && <button type="button" className="link-btn" onClick={() => void live.checkHealth()}>Retry</button>}
           </span>
         )}
-        <span className="mono">MultAI {build?.version ?? ''} · {build?.commit ?? ''}</span>
+        <span className="mono">Pairloop {build?.version ?? ''} · {build?.commit ?? ''}</span>
         {dataMode === 'demo' && <span className="demo-inline">Demo data</span>}
       </footer>
     </div>

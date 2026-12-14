@@ -15,7 +15,7 @@ export type TimelineItem =
 
 /** Others show the name they gave when joining (or their account name), else the same generic label the desktop shows. */
 export function personLabel(userId: string | null, me: {id: string; displayName?: string} | null, ownerId: string | null, names?: ReadonlyMap<string, string>): string {
-  if (!userId) return 'MultAI';
+  if (!userId) return 'Pairloop';
   if (me && userId === me.id) return 'You';
   const name = names?.get(userId)?.trim();
   if (name) return ownerId && userId === ownerId ? `${name.slice(0, 60)} (host)` : name.slice(0, 60);

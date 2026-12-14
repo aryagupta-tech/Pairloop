@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {delimiter,join} from 'node:path';
 import {afterEach,describe,expect,it} from 'vitest';
 import {ProjectRegistry,applyWork,checkpointChanges,compareUrl,createWork,diffWork,discardWork,git as projectGit,githubRepo,keepWork,listWorkFiles,parseDiff,pushWork,readWork,restoreCheckpoint,revertFile,safeRelative,snapshotWork,toolPath} from './projects';
-import {isDeniedPath} from '@multai/runtime';
+import {isDeniedPath} from '@pairloop/runtime';
 import {TerminalHost,type TerminalEvent} from './terminal';
 
 const cleanup:string[]=[];
@@ -13,7 +13,7 @@ afterEach(async()=>{for(const directory of cleanup.splice(0))await rm(directory,
 const sh=(cwd:string,...args:string[])=>execFileSync('git',args,{cwd,encoding:'utf8',env:{...process.env,GIT_AUTHOR_NAME:'Test',GIT_AUTHOR_EMAIL:'t@example.com',GIT_COMMITTER_NAME:'Test',GIT_COMMITTER_EMAIL:'t@example.com'}});
 
 async function fixture(){
-  const base=await realpath(await mkdtemp(join(tmpdir(),'multai-projects-')));cleanup.push(base);
+  const base=await realpath(await mkdtemp(join(tmpdir(),'pairloop-projects-')));cleanup.push(base);
   const repo=join(base,'shop');await mkdir(join(repo,'src'),{recursive:true});
   sh(repo,'init','-q','-b','main');sh(repo,'config','user.name','Host');sh(repo,'config','user.email','host@example.com');
   sh(repo,'config','core.autocrlf','false');
@@ -57,7 +57,7 @@ describe('project worktrees',()=>{
   it('works on its own branch, shows every kind of change, and applies it to the host folder',async()=>{
     const x=await fixture();const sessionId=randomUUID();const root=join(x.workspaces,sessionId);
     const info=await createWork({root,sessionId,projectId:x.project.projectId,project:await x.registry.get(x.project.projectId),carry:false,title:'Fix the cart total!'});
-    expect(info.branch).toBe(`multai/fix-the-cart-total-${sessionId.slice(0,6)}`);
+    expect(info.branch).toBe(`pairloop/fix-the-cart-total-${sessionId.slice(0,6)}`);
     expect(sh(x.repo,'branch','--list',info.branch)).toContain(info.branch);
     await writeFile(join(root,'src','cart.js'),'export const total = items => items.reduce((a, b) => a + b.price, 0);\n');
     await writeFile(join(root,'src','tax.js'),'export const tax = n => n * 0.2;\n');
@@ -206,13 +206,13 @@ describe('checkpoints and file lists',()=>{
     await expect(restoreCheckpoint(root)).rejects.toMatchObject({code:'NO_CHECKPOINT'});
     // The host's checkout and refs: untouched apart from the checkpoint ref, which is gone again.
     expect(sh(x.repo,'status','--porcelain')).toBe('');
-    expect(sh(x.repo,'for-each-ref','refs/multai/')).toBe('');
+    expect(sh(x.repo,'for-each-ref','refs/pairloop/')).toBe('');
   });
 });
 
 describe('project helpers',()=>{
   it('discovers installed tools without shell probes, including Windows executable extensions',async()=>{
-    const base=await realpath(await mkdtemp(join(tmpdir(),'multai-tool-path-')));cleanup.push(base);
+    const base=await realpath(await mkdtemp(join(tmpdir(),'pairloop-tool-path-')));cleanup.push(base);
     const node=join(base,'node bin'),packageManager=join(base,'package bin'),empty=join(base,'empty');
     for(const directory of [node,packageManager,empty])await mkdir(directory);
     await writeFile(join(node,process.platform==='win32'?'node.exe':'node'),'synthetic',{mode:0o755});
@@ -228,8 +228,8 @@ describe('project helpers',()=>{
   it('reads GitHub remotes and builds compare links',()=>{
     for(const remote of ['git@github.com:acme/shop.git','https://github.com/acme/shop.git','https://github.com/acme/shop','ssh://git@github.com/acme/shop.git'])expect(githubRepo(remote),remote).toBe('acme/shop');
     expect(githubRepo('git@gitlab.com:acme/shop.git')).toBeNull();
-    expect(compareUrl('acme/shop','main','multai/fix-1')).toBe('https://github.com/acme/shop/compare/main...multai%2Ffix-1?expand=1');
-    const prefilled=new URL(compareUrl('acme/shop','main','multai/fix-1',{title:'Fix & test',body:'x'.repeat(5000)}));
+    expect(compareUrl('acme/shop','main','pairloop/fix-1')).toBe('https://github.com/acme/shop/compare/main...pairloop%2Ffix-1?expand=1');
+    const prefilled=new URL(compareUrl('acme/shop','main','pairloop/fix-1',{title:'Fix & test',body:'x'.repeat(5000)}));
     expect(prefilled.searchParams.get('title')).toBe('Fix & test');
     expect(prefilled.searchParams.get('body')).toHaveLength(4000);
   });
@@ -244,7 +244,7 @@ describe('project helpers',()=>{
 
 describe('host terminal',()=>{
   it('runs in the given folder, streams output, and stops on request',async()=>{
-    const folder=await realpath(await mkdtemp(join(tmpdir(),'multai-terminal-')));cleanup.push(folder);
+    const folder=await realpath(await mkdtemp(join(tmpdir(),'pairloop-terminal-')));cleanup.push(folder);
     const events:TerminalEvent[]=[];
     const terminal=new TerminalHost(event=>events.push(event));
     const node=(script:string)=>`"${process.execPath}" -e "${script}"`;

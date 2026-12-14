@@ -1,7 +1,7 @@
 // A screenshot the host chose to share, with a rectangle marked by drag (touch, pen or mouse). The
 // region is kept in normalized 0–1 coordinates and clamped to the image, exactly as the service checks.
 import {useRef, useState, type PointerEvent} from 'react';
-import type {Region, SharedScreenshot} from '@multai/companion-core';
+import type {Region, SharedScreenshot} from '@pairloop/companion-core';
 import {Button, Field} from './ui';
 import {useRequestId} from './hooks';
 

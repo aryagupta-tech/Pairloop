@@ -1,7 +1,7 @@
 // Team requirements and the evidence for each. A passing check and a person accepting the behavior are
 // shown separately: accepting never turns a failed check green.
 import {useState} from 'react';
-import type {Acceptance, Criterion} from '@multai/companion-core';
+import type {Acceptance, Criterion} from '@pairloop/companion-core';
 import {Button, Field, cx, relative} from './ui';
 import {useRequestId} from './hooks';
 

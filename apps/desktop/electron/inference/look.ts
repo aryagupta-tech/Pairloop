@@ -31,7 +31,7 @@ const TYPES:Record<string, string> = {
 };
 const MAX_FILE = 5 * 1024 * 1024;
 // A page may load its images and fonts (which the agent's file tools refuse), never private or credential files.
-const PRIVATE_NAMES = new Set(['.git', '.ssh', '.aws', '.azure', '.config', '.codex', '.claude', '.gnupg', '.npmrc', '.pypirc', '.netrc', '.multai', '.venv', '.local']);
+const PRIVATE_NAMES = new Set(['.git', '.ssh', '.aws', '.azure', '.config', '.codex', '.claude', '.gnupg', '.npmrc', '.pypirc', '.netrc', '.pairloop', '.venv', '.local']);
 const CREDENTIAL = /(?:^\.env(?:\.|$)|^id_(?:rsa|dsa|ecdsa|ed25519)(?:\.|$)|^(?:credentials|secrets?)(?:$|\.[a-z]+$)|\.(?:pem|key|p12|pfx|der|sqlite|db)$)/iu;
 export const privatePath = (relative:string) => relative.split(/[\\/]/u).some(part => PRIVATE_NAMES.has(part.toLowerCase()) || CREDENTIAL.test(part));
 

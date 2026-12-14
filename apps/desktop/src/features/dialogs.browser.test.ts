@@ -23,7 +23,7 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
         const account={id:'account-a',name:'Host',email:'host@example.test',initials:'H',hue:0,workspace:'Test'};
         const session={id:'session-a',source:'live',title:'Checkout',objective:'One order',mode:'build',status:'inactive',role:'owner',capabilities:{submit:true,approve:true,configure:true,decide:true,delete:true},hostName:'Host',hostOnline:true,baseline:'main',worktree:'private',model:{id:'fixture',label:'Fixture',engine:'fixture',reasoning:[]},reasoning:'medium',participants:[],timeline:[],decisions:[],changes:[]};
         useApp.setState({account,activeId:session.id,sessions:[{...session,archived:false}],details:{[session.id]:session},toasts:[]});
-        window.multai={
+        window.pairloop={
           writeClipboard:async()=>ok(null),
           service:{listReplays:async()=>ok({replays:[]}),review:async(id,op)=>ok(op.kind==='acceptance'?{revision:null,criteria:[]}:{invitations:[],reviewers:[],screenshots:[]})},
           inference:{syncVerification:async()=>ok({revision:null}),mcpServers:async()=>ok([]),mcpTest:async()=>ok(['search'])},
@@ -45,19 +45,19 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
   },30_000);
   beforeEach(async()=>{
     errors=[];page=await browser.newPage();page.setDefaultTimeout(3000);page.on('pageerror',error=>errors.push(error.message));
-    await page.route('https://multai.test/',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><div id="root"></div></body></html>'}));
-    await page.goto('https://multai.test/');await page.addScriptTag({content:bundle});
+    await page.route('https://pairloop.test/',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><div id="root"></div></body></html>'}));
+    await page.goto('https://pairloop.test/');await page.addScriptTag({content:bundle});
   });
   afterEach(async()=>{await page.close();expect(errors).toEqual([]);});
   afterAll(async()=>{await browser?.close();});
 
   it('shows replay loading failures with retry instead of a false empty list',async()=>{
-    await page.evaluate(`window.multai.service.listReplays=async()=>({ok:false,error:{code:'network',message:'Watch links unavailable'}});fixture.render('replay')`);
+    await page.evaluate(`window.pairloop.service.listReplays=async()=>({ok:false,error:{code:'network',message:'Watch links unavailable'}});fixture.render('replay')`);
     await page.getByRole('alert').waitFor();
     expect(await page.getByRole('alert').textContent()).toContain('Watch links unavailable');
     expect(await page.getByText('No active links.',{exact:true}).count()).toBe(0);
     expect(await page.getByRole('status').count()).toBe(0);
-    await page.evaluate(`window.multai.service.listReplays=async()=>fixture.ok({replays:[]})`);
+    await page.evaluate(`window.pairloop.service.listReplays=async()=>fixture.ok({replays:[]})`);
     await page.getByRole('button',{name:'Retry',exact:true}).click();
     await page.getByText('No active links.',{exact:true}).waitFor();
     expect(await page.getByRole('alert').count()).toBe(0);
@@ -66,10 +66,10 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
   it('deduplicates replay creation, reports real copy status, and removes a revoked share field',async()=>{
     await page.evaluate(`
       window.creates=0;window.rows=[];
-      multai.service.listReplays=async()=>fixture.ok({replays:window.rows});
-      multai.service.createReplay=()=>{window.creates++;return new Promise(resolve=>window.finishCreate=resolve)};
-      multai.writeClipboard=async()=>({ok:false,error:{message:'Clipboard unavailable'}});
-      multai.service.revokeReplay=async()=>{window.rows=[];return fixture.ok(null)};
+      pairloop.service.listReplays=async()=>fixture.ok({replays:window.rows});
+      pairloop.service.createReplay=()=>{window.creates++;return new Promise(resolve=>window.finishCreate=resolve)};
+      pairloop.writeClipboard=async()=>({ok:false,error:{message:'Clipboard unavailable'}});
+      pairloop.service.revokeReplay=async()=>{window.rows=[];return fixture.ok(null)};
       fixture.render('replay');
     `);
     const create=page.getByRole('button',{name:'Create link',exact:true});
@@ -79,7 +79,7 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
     await page.getByRole('textbox',{name:'Replay link',exact:true}).waitFor();
     await page.getByRole('button',{name:'Revoke',exact:true}).waitFor({state:'visible'});
     expect(await page.locator('.replay-link + p').textContent()).not.toContain('Copied.');
-    await page.evaluate(`multai.writeClipboard=async()=>fixture.ok(null)`);
+    await page.evaluate(`pairloop.writeClipboard=async()=>fixture.ok(null)`);
     await page.getByRole('button',{name:'Copy link',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.replay-link + p')?.textContent?.startsWith('Copied.'));
     await page.getByRole('button',{name:'Revoke',exact:true}).click();
@@ -90,8 +90,8 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
   it('ignores old replay lists and creations after switching sessions or closing',async()=>{
     await page.evaluate(`
       window.oldLists=[];
-      multai.service.listReplays=id=>id==='session-a'?new Promise(resolve=>window.oldLists.push(resolve)):Promise.resolve(fixture.ok({replays:[]}));
-      multai.service.createReplay=()=>new Promise(resolve=>window.oldCreate=resolve);
+      pairloop.service.listReplays=id=>id==='session-a'?new Promise(resolve=>window.oldLists.push(resolve)):Promise.resolve(fixture.ok({replays:[]}));
+      pairloop.service.createReplay=()=>new Promise(resolve=>window.oldCreate=resolve);
       fixture.render('replay');
     `);
     await page.getByRole('button',{name:'Create link',exact:true}).click();
@@ -111,8 +111,8 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
   it('deduplicates verification proposals and accepts refreshed account snapshots',async()=>{
     await page.evaluate(`
       window.proposals=0;
-      const read=multai.service.review;
-      multai.service.review=(id,op)=>op.kind==='propose'?(window.proposals++,new Promise(resolve=>window.finishProposal=resolve)):read(id,op);
+      const read=pairloop.service.review;
+      pairloop.service.review=(id,op)=>op.kind==='propose'?(window.proposals++,new Promise(resolve=>window.finishProposal=resolve)):read(id,op);
       fixture.render('verification');
     `);
     await page.getByLabel('Required behavior').fill('One order per click');
@@ -125,13 +125,13 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
   });
 
   it('resets review forms and ignores invitations from a previous account',async()=>{
-    await page.evaluate(`multai.service.review=(id,op)=>op.kind==='invite'?new Promise(resolve=>window.finishInvite=resolve):Promise.resolve(fixture.ok({invitations:[],reviewers:[],screenshots:[]}));fixture.render('browser')`);
+    await page.evaluate(`pairloop.service.review=(id,op)=>op.kind==='invite'?new Promise(resolve=>window.finishInvite=resolve):Promise.resolve(fixture.ok({invitations:[],reviewers:[],screenshots:[]}));fixture.render('browser')`);
     await page.getByRole('button',{name:'Create one-day invitation',exact:true}).click();
     await page.evaluate(`fixture.store.setState({account:{...fixture.store.getState().account,id:'account-b'}})`);
     await page.waitForFunction(()=>!document.querySelector('button[disabled]'));
     await page.evaluate(`window.finishInvite(fixture.ok({link:'https://watch.test/old-account'}))`);
     expect(await page.getByRole('textbox',{name:'Browser invitation',exact:true}).count()).toBe(0);
-    await page.evaluate(`multai.service.review=async(id,op)=>fixture.ok(op.kind==='acceptance'?{revision:null,criteria:[]}:{invitations:[],reviewers:[],screenshots:[]});fixture.render('verification')`);
+    await page.evaluate(`pairloop.service.review=async(id,op)=>fixture.ok(op.kind==='acceptance'?{revision:null,criteria:[]}:{invitations:[],reviewers:[],screenshots:[]});fixture.render('verification')`);
     await page.getByLabel('Required behavior').fill('Private draft');
     await page.evaluate(`fixture.render('verification','session-b')`);
     await page.waitForFunction(()=>document.querySelector('textarea')?.value==='');
@@ -141,9 +141,9 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
     await page.clock.install();
     await page.evaluate(`
       window.reviews=0;
-      multai.controller.createPairing=async()=>fixture.ok({id:'offer-a',code:'123456',codeExpiresAt:new Date(Date.now()+2000).toISOString(),sessionIds:['session-a'],qr:[[true]]});
-      multai.controller.reviewPairing=()=>{window.reviews++;return new Promise(resolve=>window.finishReview=resolve)};
-      multai.controller.declinePairing=async()=>({ok:false,error:{code:'network',message:'Cancel failed'}});
+      pairloop.controller.createPairing=async()=>fixture.ok({id:'offer-a',code:'123456',codeExpiresAt:new Date(Date.now()+2000).toISOString(),sessionIds:['session-a'],qr:[[true]]});
+      pairloop.controller.reviewPairing=()=>{window.reviews++;return new Promise(resolve=>window.finishReview=resolve)};
+      pairloop.controller.declinePairing=async()=>({ok:false,error:{code:'network',message:'Cancel failed'}});
       fixture.render('phones');
     `);
     await page.getByRole('button',{name:'Pair a phone',exact:true}).click();
@@ -155,7 +155,7 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
     await page.getByRole('alert').waitFor();
     expect(await page.getByRole('alert').textContent()).toContain('Cancel failed');
     expect(await page.getByLabel('Pairing code 1 2 3 4 5 6',{exact:true}).count()).toBe(1);
-    await page.evaluate(`multai.controller.declinePairing=async()=>fixture.ok(null)`);
+    await page.evaluate(`pairloop.controller.declinePairing=async()=>fixture.ok(null)`);
     await page.getByRole('button',{name:'Cancel',exact:true}).click();
     await page.getByRole('button',{name:'Pair a phone',exact:true}).waitFor();
     await page.evaluate(`window.finishReview(fixture.ok({id:'offer-a',status:'awaiting_confirmation',sessionIds:['session-a'],grantSeconds:86400,deviceName:'Old phone',platform:'web',verificationCode:'987654'}))`);
@@ -165,15 +165,15 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
   it('refreshes a phone awaiting confirmation and exposes a failed phone list with retry',async()=>{
     await page.clock.install();
     await page.evaluate(`
-      multai.controller.listPhones=async()=>({ok:false,error:{code:'network',message:'Phone list unavailable'}});
-      multai.controller.createPairing=async()=>fixture.ok({id:'offer-a',code:'123456',codeExpiresAt:new Date(Date.now()+60000).toISOString(),sessionIds:['session-a'],qr:[[true]]});
+      pairloop.controller.listPhones=async()=>({ok:false,error:{code:'network',message:'Phone list unavailable'}});
+      pairloop.controller.createPairing=async()=>fixture.ok({id:'offer-a',code:'123456',codeExpiresAt:new Date(Date.now()+60000).toISOString(),sessionIds:['session-a'],qr:[[true]]});
       window.reviews=0;
-      multai.controller.reviewPairing=async()=>fixture.ok({id:'offer-a',status:++window.reviews===1?'awaiting_confirmation':'revoked',sessionIds:['session-a'],grantSeconds:86400,deviceName:'Phone',platform:'web',verificationCode:'987654'});
+      pairloop.controller.reviewPairing=async()=>fixture.ok({id:'offer-a',status:++window.reviews===1?'awaiting_confirmation':'revoked',sessionIds:['session-a'],grantSeconds:86400,deviceName:'Phone',platform:'web',verificationCode:'987654'});
       fixture.render('phones');
     `);
     await page.getByRole('alert').waitFor();
     expect(await page.getByRole('status').count()).toBe(0);
-    await page.evaluate(`multai.controller.listPhones=async()=>fixture.ok([])`);
+    await page.evaluate(`pairloop.controller.listPhones=async()=>fixture.ok([])`);
     await page.getByRole('button',{name:'Retry',exact:true}).click();
     await page.getByText('No phones are paired.',{exact:true}).waitFor();
     await page.getByRole('button',{name:'Pair a phone',exact:true}).click();
@@ -185,8 +185,8 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
   it('keeps MCP setup concise, preserves argument and secret bytes, and deduplicates saves',async()=>{
     await page.evaluate(`
       window.saves=0;window.saved=null;
-      multai.inference.mcpServers=async()=>fixture.ok(window.saved?[{...window.saved,env:{TOKEN:''}}]:[]);
-      multai.inference.mcpSave=value=>{window.saves++;window.saved={...value,id:'mcp-a'};return new Promise(resolve=>window.finishSave=resolve)};
+      pairloop.inference.mcpServers=async()=>fixture.ok(window.saved?[{...window.saved,env:{TOKEN:''}}]:[]);
+      pairloop.inference.mcpSave=value=>{window.saves++;window.saved={...value,id:'mcp-a'};return new Promise(resolve=>window.finishSave=resolve)};
       fixture.render('mcp');
     `);
     await page.getByRole('button',{name:'Add server',exact:true}).click();
@@ -212,9 +212,9 @@ describe.skipIf(!existsSync(chromium.executablePath()))('desktop dialog interact
 
   it('reports MCP delete and test failures without erasing the saved server',async()=>{
     await page.evaluate(`
-      multai.inference.mcpServers=async()=>fixture.ok([{id:'mcp-a',name:'sample',command:'npx',args:[],env:{},enabled:true}]);
-      multai.inference.mcpDelete=async()=>({ok:false,error:{code:'network',message:'Delete failed'}});
-      multai.inference.mcpTest=async()=>{throw new Error('Test failed')};
+      pairloop.inference.mcpServers=async()=>fixture.ok([{id:'mcp-a',name:'sample',command:'npx',args:[],env:{},enabled:true}]);
+      pairloop.inference.mcpDelete=async()=>({ok:false,error:{code:'network',message:'Delete failed'}});
+      pairloop.inference.mcpTest=async()=>{throw new Error('Test failed')};
       fixture.render('mcp');
     `);
     await page.getByRole('button',{name:'Remove sample',exact:true}).click();

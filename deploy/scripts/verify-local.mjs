@@ -7,10 +7,10 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const id=randomUUID().replaceAll('-','');
-const network=`multai-deploy-smoke-${id}`;
+const network=`pairloop-deploy-smoke-${id}`;
 const database=`${network}-db`;
 const backend=`${network}-api`;
-const folder=await mkdtemp(path.join(tmpdir(),'multai-deploy-secrets-'));
+const folder=await mkdtemp(path.join(tmpdir(),'pairloop-deploy-secrets-'));
 let step='private secret fixture';
 let networkCreated=false;
 const started=[];
@@ -23,7 +23,7 @@ async function ready(container,command){
   }
   throw new Error('Readiness timeout');
 }
-const queryPrefix=`import pg from 'pg';import{readFileSync}from'node:fs';const url=new URL('postgresql://multai_app@database:5432/multai');url.password=readFileSync('/run/secrets/db-app-password','utf8').trim();const db=new pg.Client({connectionString:url.href});await db.connect();try{`;
+const queryPrefix=`import pg from 'pg';import{readFileSync}from'node:fs';const url=new URL('postgresql://pairloop_app@database:5432/pairloop');url.password=readFileSync('/run/secrets/db-app-password','utf8').trim();const db=new pg.Client({connectionString:url.href});await db.connect();try{`;
 const querySuffix='}finally{await db.end()}';
 function sql(body){return docker(['exec','-i',backend,'node','--input-type=module'],{input:queryPrefix+body+querySuffix});}
 try{
@@ -38,13 +38,13 @@ try{
   docker(['run','--detach','--rm','--name',database,'--network',network,'--network-alias','database','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--user','postgres',
     '--tmpfs','/var/lib/postgresql:rw,noexec,nosuid,nodev,size=256m,mode=1777','--tmpfs','/var/run/postgresql:rw,noexec,nosuid,nodev,size=16m,mode=1777','--tmpfs','/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777',
     '-v',`${folder}/db-admin-password:/run/secrets/db-admin-password:ro`,'-v',`${folder}/db-app-password:/run/secrets/db-app-password:ro`,
-    '-e','POSTGRES_USER=multai_admin','-e','POSTGRES_DB=multai','-e','POSTGRES_PASSWORD_FILE=/run/secrets/db-admin-password','multai-database:deployment-validation','postgres','-c','log_min_error_statement=panic']);
+    '-e','POSTGRES_USER=pairloop_admin','-e','POSTGRES_DB=pairloop','-e','POSTGRES_PASSWORD_FILE=/run/secrets/db-admin-password','pairloop-database:deployment-validation','postgres','-c','log_min_error_statement=panic']);
   started.push(database);
-  await ready(database,['pg_isready','-U','multai_admin','-d','multai']);
+  await ready(database,['pg_isready','-U','pairloop_admin','-d','pairloop']);
   step='compiled API startup with private mounted credentials';
   const mounts=['db-app-password','google-client-id','google-client-secret'].flatMap(name=>['-v',`${folder}/${name}:/run/secrets/${name}:ro`]);
   docker(['run','--detach','--rm','--name',backend,'--network',network,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--user','1000:1000','--tmpfs','/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777',
-    ...mounts,'-e','NODE_ENV=production','-e','HOST=0.0.0.0','-e','PORT=4310','-e','PUBLIC_ORIGIN=https://collaboration.example.invalid','multai-backend:deployment-validation']);
+    ...mounts,'-e','NODE_ENV=production','-e','HOST=0.0.0.0','-e','PORT=4310','-e','PUBLIC_ORIGIN=https://collaboration.example.invalid','pairloop-backend:deployment-validation']);
   started.push(backend);
   const health=['node','-e',"fetch('http://127.0.0.1:4310/health/ready').then(async r=>{const b=await r.json();if(!r.ok||b.database!=='ready'||b.identity!=='configured_unverified')process.exit(1)}).catch(()=>process.exit(1))"];
   await ready(backend,health);
@@ -71,7 +71,7 @@ try{
     await chmod(key,0o600);await chmod(wrongKey,0o600);
     const recipient=execFileSync(keygen,['-y',key],{encoding:'utf8'}).trim();
     step='bounded synthetic PostgreSQL encrypted snapshot';
-    const dump=execFileSync('docker',['exec',database,'pg_dump','-U','multai_admin','-d','multai','--format=custom','--no-owner','--no-acl'],{maxBuffer:268435456,stdio:['ignore','pipe','pipe']});
+    const dump=execFileSync('docker',['exec',database,'pg_dump','-U','pairloop_admin','-d','pairloop','--format=custom','--no-owner','--no-acl'],{maxBuffer:268435456,stdio:['ignore','pipe','pipe']});
     const backup=path.join(folder,'synthetic.dump.age');
     execFileSync(age,['--encrypt','--recipient',recipient,'--output',backup],{input:dump,stdio:['pipe','ignore','pipe']});
     dump.fill(0);

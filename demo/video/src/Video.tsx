@@ -1,4 +1,4 @@
-// The MultAI demo: narration-timed beats of real screen recordings, framed and zoomed onto the
+// The Pairloop demo: narration-timed beats of real screen recordings, framed and zoomed onto the
 // control that matters, with captions, model labels and a music bed. Everything is driven by
 // timeline.json (built from edit.json, the cut shots and the HeyGen narration timings).
 import type { CSSProperties, ReactNode } from 'react';
@@ -132,7 +132,7 @@ function Label({ text }: { text?: string }) {
 function captionGroups(words: Beat['voice']['words']) {
   const groups: { text: string; start: number; end: number }[] = [];
   let current: typeof words = [];
-  const flush = () => { if (current.length) groups.push({ text: current.map((w) => w.word.replace(/Multigh/g, 'MultAI')).join(' '), start: current[0].start, end: current[current.length - 1].end }); current = []; };
+  const flush = () => { if (current.length) groups.push({ text: current.map((w) => w.word.replace(/Multigh/g, 'Pairloop')).join(' '), start: current[0].start, end: current[current.length - 1].end }); current = []; };
   for (const w of words) {
     current.push(w);
     if (/[.,:?!]$/.test(w.word) && current.length >= 3 || current.length >= 8) flush();
@@ -260,7 +260,7 @@ function Close() {
             return <div key={m} style={{ fontSize: 26, padding: '10px 22px', borderRadius: 999, background: 'rgba(47,124,255,0.14)', border: '1px solid rgba(47,124,255,0.45)', opacity: s, transform: `scale(${0.9 + s * 0.1})` }}>{m}</div>;
           })}
         </div>
-        <div style={{ marginTop: 46, fontSize: 30, color: 'rgba(255,255,255,0.75)', letterSpacing: 0.3 }}>app.multai.si  ·  github.com/aryagupta-tech/MultAI</div>
+        <div style={{ marginTop: 46, fontSize: 30, color: 'rgba(255,255,255,0.75)', letterSpacing: 0.3 }}>app.pairloop.si  ·  github.com/aryagupta-tech/Pairloop</div>
         <div style={{ marginTop: 12, fontSize: 24, color: 'rgba(255,255,255,0.5)' }}>macOS · Android · Web  ·  Meta Global AI Developer Hackathon</div>
       </AbsoluteFill>
     </AbsoluteFill>

@@ -4,7 +4,7 @@ import {build} from 'esbuild';
 import {chromium,type Browser,type Page} from 'playwright';
 import {afterAll,afterEach,beforeAll,beforeEach,describe,expect,it} from 'vitest';
 
-const ORIGIN='https://app.multai.test',TOKEN='A'.repeat(43),FLOW='11111111-1111-4111-8111-111111111111';
+const ORIGIN='https://app.pairloop.test',TOKEN='A'.repeat(43),FLOW='11111111-1111-4111-8111-111111111111';
 const ID='22222222-2222-4222-8222-222222222222';
 const session={accessToken:'B'.repeat(43),expiresIn:3600,deviceId:ID};
 
@@ -15,7 +15,7 @@ describe.skipIf(!existsSync(chromium.executablePath()))('browser invitations',()
     const result=await build({stdin:{resolveDir:fileURLToPath(new URL('../../',import.meta.url)),loader:'tsx',contents:`
       import {StrictMode} from 'react';
       import {createRoot} from 'react-dom/client';
-      import {safePlainStore,MemoryKeyStore} from '@multai/companion-core';
+      import {safePlainStore,MemoryKeyStore} from '@pairloop/companion-core';
       import {CompanionApp} from './companion-ui/src/App';
       import {parseLinks} from './companion-ui/src/platform';
       const opened=parseLinks(location.hash);history.replaceState(null,'',location.pathname);

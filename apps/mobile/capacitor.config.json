@@ -1,6 +1,6 @@
 {
-  "appId": "si.multai.companion",
-  "appName": "MultAI Companion",
+  "appId": "si.pairloop.companion",
+  "appName": "Pairloop Companion",
   "webDir": "dist",
   "server": {"androidScheme": "https", "hostname": "localhost", "cleartext": false},
   "android": {"allowMixedContent": false, "captureInput": false, "webContentsDebuggingEnabled": false},

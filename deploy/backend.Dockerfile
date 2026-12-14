@@ -3,7 +3,7 @@ FROM node:24.22.0-bookworm-slim@sha256:91acba91b842bec0bf7ea6f5e09c644c7ccad72c4
 WORKDIR /workspace
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY apps/backend/package.json apps/backend/package.json
-RUN npm ci --ignore-scripts --workspace @multai/backend --include-workspace-root
+RUN npm ci --ignore-scripts --workspace @pairloop/backend --include-workspace-root
 COPY apps/backend/tsconfig.json apps/backend/tsconfig.build.json apps/backend/
 COPY apps/backend/src apps/backend/src
 COPY apps/backend/migrations apps/backend/migrations
@@ -12,8 +12,8 @@ ARG SOURCE_COMMIT
 ARG SOURCE_DIRTY=true
 RUN ./node_modules/.bin/tsc -p apps/backend/tsconfig.build.json
 RUN node deploy/stamp-build.mjs
-RUN npm prune --omit=dev --ignore-scripts --workspace @multai/backend --include-workspace-root \
-    && rm -rf node_modules/@multai
+RUN npm prune --omit=dev --ignore-scripts --workspace @pairloop/backend --include-workspace-root \
+    && rm -rf node_modules/@pairloop
 
 # The browser companion: static files only. Its build tools never reach the service image.
 FROM node:24.22.0-bookworm-slim@sha256:91acba91b842bec0bf7ea6f5e09c644c7ccad72c4996ed9616d861d1c7cd60d4 AS companion
@@ -22,23 +22,23 @@ COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/companion-core/package.json packages/companion-core/package.json
 COPY packages/companion-ui/package.json packages/companion-ui/package.json
 COPY apps/web/package.json apps/web/package.json
-RUN npm ci --ignore-scripts --workspace @multai/web --include-workspace-root
+RUN npm ci --ignore-scripts --workspace @pairloop/web --include-workspace-root
 COPY packages/companion-core/src packages/companion-core/src
 COPY packages/companion-ui/src packages/companion-ui/src
 COPY apps/web/index.html apps/web/vite.config.ts apps/web/tsconfig.json apps/web/
 COPY apps/web/src apps/web/src
 COPY apps/web/public apps/web/public
 RUN cd apps/web && ../../node_modules/.bin/vite build
-COPY apps/mobile/release/ /tmp/multai-apk/
-COPY apps/mobile/version.properties /tmp/multai-version.properties
+COPY apps/mobile/release/ /tmp/pairloop-apk/
+COPY apps/mobile/version.properties /tmp/pairloop-version.properties
 COPY deploy/package-companion-apk.mjs /tmp/package-companion-apk.mjs
-RUN node /tmp/package-companion-apk.mjs /tmp/multai-apk /tmp/multai-version.properties /workspace/apps/web/dist
+RUN node /tmp/package-companion-apk.mjs /tmp/pairloop-apk /tmp/pairloop-version.properties /workspace/apps/web/dist
 
 FROM node:24.22.0-bookworm-slim@sha256:91acba91b842bec0bf7ea6f5e09c644c7ccad72c4996ed9616d861d1c7cd60d4
 WORKDIR /service
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4310 COMPANION_DIR=/service/companion
 ARG SOURCE_COMMIT
-LABEL org.opencontainers.image.title="MultAI collaboration service" \
+LABEL org.opencontainers.image.title="Pairloop collaboration service" \
       org.opencontainers.image.revision=$SOURCE_COMMIT
 COPY --from=build --chown=node:node /workspace/node_modules ./node_modules
 COPY --from=build --chown=node:node /workspace/apps/backend/dist ./dist
@@ -46,7 +46,7 @@ COPY --from=build --chown=node:node /workspace/apps/backend/migrations ./migrati
 COPY --from=build --chown=node:node /workspace/apps/backend/package.json ./package.json
 COPY --chown=node:node deploy/entrypoint.mjs ./entrypoint.mjs
 COPY --from=companion --chown=node:node /workspace/apps/web/dist ./companion
-RUN node -e "for(const name of ['electron','typescript','tsx','react','@multai/runtime']){if(require('node:fs').existsSync('node_modules/'+name))throw Error('Unexpected desktop/development dependency: '+name)}"
+RUN node -e "for(const name of ['electron','typescript','tsx','react','@pairloop/runtime']){if(require('node:fs').existsSync('node_modules/'+name))throw Error('Unexpected desktop/development dependency: '+name)}"
 USER node
 EXPOSE 4310
 STOPSIGNAL SIGTERM

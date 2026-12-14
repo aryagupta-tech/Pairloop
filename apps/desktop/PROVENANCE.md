@@ -1,7 +1,7 @@
 # Provenance
 
 All source, styles and the logo in this package were written new for this repository on
-2026-10-29. No code, CSS, icons, artwork or bundles were copied from a previous MultAI project.
+2026-10-29. No code, CSS, icons, artwork or bundles were copied from a previous Pairloop project.
 
 ## Brand
 

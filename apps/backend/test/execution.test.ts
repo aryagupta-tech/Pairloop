@@ -236,7 +236,7 @@ test('central lexical checks accept normalized Windows descriptors without readi
   const owner = await seedActor(ctx.db);
   const target = await session(ctx, owner);
   const running = await run(ctx, owner, target);
-  const descriptor = {...action(owner, target, running), cwd: 'C:\\MultAI\\private-workspace', operation: {kind: 'shell', executable: 'C:\\Windows\\System32\\cmd.exe', argv: ['/d', '/s', '/c', 'echo synthetic'], commandText: 'echo synthetic'}};
+  const descriptor = {...action(owner, target, running), cwd: 'C:\\Pairloop\\private-workspace', operation: {kind: 'shell', executable: 'C:\\Windows\\System32\\cmd.exe', argv: ['/d', '/s', '/c', 'echo synthetic'], commandText: 'echo synthetic'}};
   const accepted = await ctx.app.inject({method: 'POST', url: `${running.path}/actions`, headers: headers(owner), payload: {leaseToken: running.body.leaseToken, descriptor}});
   assert.equal(accepted.statusCode, 200, accepted.body);
   assert.equal(accepted.json().status, 'pending');

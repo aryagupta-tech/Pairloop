@@ -157,7 +157,7 @@ export function autoRun(sessionId:string):void {
 }
 
 /**
- * Runs a command that acts in MultAI. Returns false for names it doesn't handle, so the draft is sent
+ * Runs a command that acts in Pairloop. Returns false for names it doesn't handle, so the draft is sent
  * as an instruction instead (agent commands and skills are expanded by the host).
  */
 export async function runAppCommand(name:string,args:string,context:{sessionId:string|null;projectId:string|null;draftKey:string}):Promise<boolean>{
@@ -182,7 +182,7 @@ export async function runAppCommand(name:string,args:string,context:{sessionId:s
     case 'pr':
       if(!needSession())break;
       app.setInspector(true,'changes');
-      setTimeout(()=>window.dispatchEvent(new CustomEvent('multai:open-pr',{detail:sessionId})),50);break;
+      setTimeout(()=>window.dispatchEvent(new CustomEvent('pairloop:open-pr',{detail:sessionId})),50);break;
     case 'brief':if(needSession())await writeBrief(sessionId!);break;
     case 'skills':useAssist.setState({dialog:{kind:'skills',sessionId,projectId:context.projectId}});break;
     case 'new':app.newChat(context.projectId);break;

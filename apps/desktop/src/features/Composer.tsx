@@ -172,7 +172,7 @@ export function Composer({ d, draftKey, autoFocus, team = false }: { d: SessionD
 
   useEffect(() => {
     const focus = () => ta.current?.focus();
-    const name = team ? 'multai:focus-team' : 'multai:focus-composer';
+    const name = team ? 'pairloop:focus-team' : 'pairloop:focus-composer';
     window.addEventListener(name, focus);
     return () => window.removeEventListener(name, focus);
   }, [team]);

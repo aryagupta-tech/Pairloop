@@ -51,7 +51,7 @@ export class McpClient {
     child.stderr.on('data',(chunk:string)=>{this.stderr=(this.stderr+chunk).slice(-4000);});
     child.on('error',error=>this.fail((error as NodeJS.ErrnoException).code==='ENOENT'?`“${this.server.command}” wasn’t found on this computer.`:'The server could not start.'));
     child.on('exit',code=>this.fail(`The server stopped${code===null?'':` (exit ${code})`}.${this.stderr.trim()?` ${this.stderr.trim().split('\n').at(-1)!.slice(0,300)}`:''}`));
-    await this.request('initialize',{protocolVersion:PROTOCOL,capabilities:{},clientInfo:{name:'MultAI',version:'0.1.0'}},timeoutMs);
+    await this.request('initialize',{protocolVersion:PROTOCOL,capabilities:{},clientInfo:{name:'Pairloop',version:'0.1.0'}},timeoutMs);
     this.notify('notifications/initialized');
   }
   async tools():Promise<McpTool[]>{
@@ -123,7 +123,7 @@ export class McpClient {
       let message:{id?:unknown;result?:unknown;error?:{message?:unknown};method?:unknown};
       try{message=JSON.parse(line);}catch{continue;}
       // Requests from the server (sampling, roots…) aren't supported; say so instead of leaving it waiting.
-      if(message.method!==undefined&&message.id!==undefined){this.child?.stdin.write(`${JSON.stringify({jsonrpc:'2.0',id:message.id,error:{code:-32601,message:'Not supported by MultAI'}})}\n`);continue;}
+      if(message.method!==undefined&&message.id!==undefined){this.child?.stdin.write(`${JSON.stringify({jsonrpc:'2.0',id:message.id,error:{code:-32601,message:'Not supported by Pairloop'}})}\n`);continue;}
       const waiting=typeof message.id==='number'?this.pending.get(message.id):undefined;
       if(!waiting)continue;
       this.pending.delete(message.id as number);clearTimeout(waiting.timer);

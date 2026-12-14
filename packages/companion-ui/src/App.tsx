@@ -1,8 +1,8 @@
-// The MultAI companion. Three separate ways in, never mixed: an ordinary sign-in (your sessions, as
+// The Pairloop companion. Three separate ways in, never mixed: an ordinary sign-in (your sessions, as
 // collaborator, viewer or owner-on-another-device), owner pairing (this phone asks the desktop to act)
 // and a guest review invitation.
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Account, ApiClient, ApiError, Controller, type AccountState, type ControllerState} from '@multai/companion-core';
+import {Account, ApiClient, ApiError, Controller, type AccountState, type ControllerState} from '@pairloop/companion-core';
 import type {CompanionPlatform, Links} from './platform';
 import {parseInvitation} from './platform';
 import {JoinIntent} from './join-intent';
@@ -144,7 +144,7 @@ function Home({platform, account, accountState, controllerState, go}: {platform:
   const signIn = async () => {setBusy(true); setProblem(null); try {await account.beginSignIn();} catch (failure) {setProblem(errorText(failure));} finally {setBusy(false);}};
   const openLink = () => {
     const parsed = parseInvitation(link);
-    if (!parsed) {setProblem('That isn’t a MultAI invitation or review link.'); return;}
+    if (!parsed) {setProblem('That isn’t a Pairloop invitation or review link.'); return;}
     setLink('');
     go(parsed.kind === 'review' ? {name: 'review', token: parsed.token} : {name: 'join', token: parsed.token});
   };
@@ -152,7 +152,7 @@ function Home({platform, account, accountState, controllerState, go}: {platform:
   return (
     <>
       <header className="c-hero">
-        <p className="c-logo" aria-hidden>MultAI</p>
+        <p className="c-logo" aria-hidden>Pairloop</p>
         <h1 tabIndex={-1}>Companion</h1>
         <p className="c-muted">Follow your team’s coding agent and, as its owner, steer it from your phone. The agent, your code and your keys stay on the desktop.</p>
       </header>
@@ -191,7 +191,7 @@ function Home({platform, account, accountState, controllerState, go}: {platform:
             <Button disabled={!link.trim()} onClick={openLink}>Open link</Button>
           </form>
         </section>
-        <p className="c-muted c-pad">MultAI Companion {platform.version} · {platform.kind === 'android' ? 'Android app' : 'browser'} · {new URL(platform.origin).host}</p>
+        <p className="c-muted c-pad">Pairloop Companion {platform.version} · {platform.kind === 'android' ? 'Android app' : 'browser'} · {new URL(platform.origin).host}</p>
       </main>
     </>
   );

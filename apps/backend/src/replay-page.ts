@@ -9,12 +9,12 @@ export const REPLAY_HTML = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<title>MultAI replay</title>
+<title>Pairloop replay</title>
 <link rel="stylesheet" href="/replay.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand">MultAI <span>replay</span> <span id="live" class="live" hidden></span></div>
+  <div class="brand">Pairloop <span>replay</span> <span id="live" class="live" hidden></span></div>
   <div class="controls">
     <button type="button" id="play" disabled>Play</button>
     <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Replay position" disabled>
@@ -138,7 +138,7 @@ async function load(){
     const res=await fetch('/v1/replays/view',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token,after})});
     const body=await res.json().catch(()=>null);
     if(!res.ok){$('title').textContent=res.status===429?'Too many requests':'This replay isn’t available';$('status').textContent=body&&body.error?body.error.message:'Try again later.';return;}
-    if(page===0){document.title=body.replay.title+' · MultAI replay';$('title').textContent=body.replay.title;$('meta').textContent='Started '+time(body.replay.createdAt)+' · link expires '+time(body.replay.expiresAt);}
+    if(page===0){document.title=body.replay.title+' · Pairloop replay';$('title').textContent=body.replay.title;$('meta').textContent='Started '+time(body.replay.createdAt)+' · link expires '+time(body.replay.expiresAt);}
     for(const e of body.events){events.push(e);const li=render(e);items.push(li);$('timeline').append(li);}
     after=body.next;if(page===0)badge(body.replay.working);if(body.done)break;
   }

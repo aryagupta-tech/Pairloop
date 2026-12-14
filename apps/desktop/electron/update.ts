@@ -1,8 +1,8 @@
-// Tells people when a newer MultAI is published. It only reads the public GitHub release list and never
+// Tells people when a newer Pairloop is published. It only reads the public GitHub release list and never
 // downloads or installs anything: the sidebar links to the release page and the person installs it.
 import {net} from 'electron';
 
-export const RELEASES_API = 'https://api.github.com/repos/aryagupta-tech/MultAI/releases/latest';
+export const RELEASES_API = 'https://api.github.com/repos/aryagupta-tech/Pairloop/releases/latest';
 const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 
 /** True when `candidate` (like "v0.2.0" or "0.1.1") is a newer x.y.z than `current`. */
@@ -18,7 +18,7 @@ export function isNewer(candidate: string, current: string): boolean {
 export function releaseFrom(json: unknown, current: string): {version: string; url: string} | null {
   const release = json as {tag_name?: unknown; html_url?: unknown; draft?: unknown; prerelease?: unknown} | null;
   if (!release || typeof release.tag_name !== 'string' || typeof release.html_url !== 'string' || release.draft || release.prerelease) return null;
-  if (!release.html_url.startsWith('https://github.com/aryagupta-tech/MultAI/releases/')) return null;
+  if (!release.html_url.startsWith('https://github.com/aryagupta-tech/Pairloop/releases/')) return null;
   return isNewer(release.tag_name, current) ? {version: release.tag_name.replace(/^v/u, ''), url: release.html_url} : null;
 }
 

@@ -1,4 +1,4 @@
-import type {PlainStore} from '@multai/companion-core';
+import type {PlainStore} from '@pairloop/companion-core';
 
 const TOKEN=/^[A-Za-z0-9_-]{43}$/u;
 const FLOW=/^[0-9a-f-]{36}$/u;

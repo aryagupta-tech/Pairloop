@@ -1,4 +1,4 @@
-// HTTP to the MultAI service from a phone browser or the Android app. No secret ever goes into a URL.
+// HTTP to the Pairloop service from a phone browser or the Android app. No secret ever goes into a URL.
 import type {z} from 'zod';
 import {errorBody} from './wire.js';
 
@@ -18,7 +18,7 @@ export class ApiError extends Error {
 }
 
 export interface ClientOptions {
-  /** Service origin, e.g. https://api.multai.si. */
+  /** Service origin, e.g. https://api.pairloop.si. */
   origin: string;
   /** `web` is the browser companion on the service's own origin; `app` is the packaged Android app. */
   mode: 'web' | 'app';
@@ -46,7 +46,7 @@ export class ApiClient {
     const auth = options.auth ?? {type: 'none'};
     const headers: Record<string, string> = {accept: 'application/json'};
     if (options.body !== undefined) headers['content-type'] = 'application/json';
-    if (this.mode === 'web') headers['x-multai-client'] = 'web';
+    if (this.mode === 'web') headers['x-pairloop-client'] = 'web';
     if (auth.type === 'bearer') headers.authorization = `Bearer ${auth.token}`;
     if (auth.type === 'review') headers.authorization = `Review ${auth.token}`;
     if (auth.type === 'controller' && auth.token) headers.authorization = `Controller ${auth.token}`;
@@ -64,7 +64,7 @@ export class ApiClient {
     } catch {
       if (options.signal?.aborted) throw new ApiError(0, 'aborted', 'Canceled.', 'network');
       if (timedOut) throw new ApiError(0, 'timeout', 'The service took too long to answer.', 'timeout');
-      throw new ApiError(0, 'network', 'No connection to MultAI. Check your network.', 'network');
+      throw new ApiError(0, 'network', 'No connection to Pairloop. Check your network.', 'network');
     } finally {clearTimeout(timer); options.signal?.removeEventListener('abort', forward);}
     if (response.status === 204) return undefined as T;
     let data: unknown;

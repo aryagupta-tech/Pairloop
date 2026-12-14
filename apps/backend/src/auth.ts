@@ -63,8 +63,8 @@ export function signInClients(config: Config): SignInClient[] {
   const production = config.environment === 'production';
   return [
     {kind: 'desktop', clientId: config.desktopClientId, callbackUri: config.desktopCallbackUri},
-    {kind: 'web', clientId: production ? 'multai-companion-web' : 'multai-companion-web-development', callbackUri: `${companionWebOrigin(config)}/app/auth`},
-    {kind: 'android', clientId: production ? 'multai-companion-android' : 'multai-companion-android-development', callbackUri: production ? 'multai-companion://auth/callback' : 'multai-companion-dev://auth/callback'},
+    {kind: 'web', clientId: production ? 'pairloop-companion-web' : 'pairloop-companion-web-development', callbackUri: `${companionWebOrigin(config)}/app/auth`},
+    {kind: 'android', clientId: production ? 'pairloop-companion-android' : 'pairloop-companion-android-development', callbackUri: production ? 'pairloop-companion://auth/callback' : 'pairloop-companion-dev://auth/callback'},
   ];
 }
 
@@ -343,7 +343,7 @@ export class AuthService {
   }
 }
 
-const WEB_REFRESH_COOKIE = 'multai_web_refresh';
+const WEB_REFRESH_COOKIE = 'pairloop_web_refresh';
 const WEB_REFRESH_PATH = '/v1/web/auth';
 
 /**
@@ -422,7 +422,7 @@ export async function registerAuthRoutes(app: FastifyInstance, auth: AuthService
     try {
       const done = await auth.complete(query.data.state, query.data.code);
       if (done.kind === 'web') return reply.code(303).header('cache-control', 'no-store').header('referrer-policy', 'no-referrer').header('location', done.url).send();
-      return page(200, signInCompletePage(done.url, done.kind === 'android' ? 'MultAI Companion' : 'MultAI'));
+      return page(200, signInCompletePage(done.url, done.kind === 'android' ? 'Pairloop Companion' : 'Pairloop'));
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       return page(error.statusCode, signInProblemPage(error.code === 'invalid_flow' ? 'expired' : 'failed'));
@@ -480,19 +480,19 @@ ${body}
 `;
 }
 
-export function signInCompletePage(deepLink: string, app = 'MultAI'): string {
+export function signInCompletePage(deepLink: string, app = 'Pairloop'): string {
   const href = escapeHtml(deepLink);
-  return signInPage('Signed in to MultAI', `  <h1>You’re signed in</h1>
+  return signInPage('Signed in to Pairloop', `  <h1>You’re signed in</h1>
   <p>${app} is opening. You can close this tab.</p>
   <a href="${href}">Open ${app}</a>
   <small>Didn’t open? Use the button above.</small>`, `<meta http-equiv="refresh" content="0;url=${href}">\n`);
 }
 
 const problems = {
-  cancelled: ['Sign-in cancelled', 'Nothing was shared with MultAI. To try again, go back to MultAI and choose Continue with Google.'],
-  expired: ['This sign-in link has expired', 'Sign-in links work once and only for a few minutes. Go back to MultAI and choose Continue with Google again.'],
-  invalid: ['Sign-in didn’t finish', 'This page was opened without a complete sign-in. Go back to MultAI and choose Continue with Google again.'],
-  failed: ['Sign-in didn’t finish', 'Google couldn’t confirm your account just now. Go back to MultAI and try again in a moment.'],
+  cancelled: ['Sign-in cancelled', 'Nothing was shared with Pairloop. To try again, go back to Pairloop and choose Continue with Google.'],
+  expired: ['This sign-in link has expired', 'Sign-in links work once and only for a few minutes. Go back to Pairloop and choose Continue with Google again.'],
+  invalid: ['Sign-in didn’t finish', 'This page was opened without a complete sign-in. Go back to Pairloop and choose Continue with Google again.'],
+  failed: ['Sign-in didn’t finish', 'Google couldn’t confirm your account just now. Go back to Pairloop and try again in a moment.'],
 } as const;
 
 /** Fixed copy only: nothing from the request is echoed into the page. */

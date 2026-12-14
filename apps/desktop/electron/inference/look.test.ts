@@ -7,8 +7,8 @@ import {fitJpeg,loopbackUrl,privatePath,serveWorkspace,servedFile} from './look'
 const cleanup:(()=>Promise<void>)[]=[];
 afterEach(async()=>{for(const close of cleanup.splice(0))await close();});
 async function project(){
-  const root=await realpath(await mkdtemp(join(tmpdir(),'multai-look-')));
-  const outside=await realpath(await mkdtemp(join(tmpdir(),'multai-look-outside-')));
+  const root=await realpath(await mkdtemp(join(tmpdir(),'pairloop-look-')));
+  const outside=await realpath(await mkdtemp(join(tmpdir(),'pairloop-look-outside-')));
   cleanup.push(()=>rm(root,{recursive:true,force:true}),()=>rm(outside,{recursive:true,force:true}));
   await mkdir(join(root,'public/img'),{recursive:true});await mkdir(join(root,'.git'));await mkdir(join(root,'node_modules/lib'),{recursive:true});
   await writeFile(join(root,'index.html'),'<h1>Shop</h1><script type="module" src="cart.js"></script>');

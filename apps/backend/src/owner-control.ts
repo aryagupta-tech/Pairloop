@@ -27,8 +27,8 @@ export function stable(value: unknown): string {
   if (value && typeof value === 'object') return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stable((value as Record<string, unknown>)[key])}`).join(',')}}`;
   return JSON.stringify(value);
 }
-export const CONTROL_DOMAIN = 'multai-control-v1\n';
-export const PAIR_DOMAIN = 'multai-pair-v1\n';
+export const CONTROL_DOMAIN = 'pairloop-control-v1\n';
+export const PAIR_DOMAIN = 'pairloop-pair-v1\n';
 export const MAX_REQUEST_LIFETIME_MS = 120_000;
 /** A phone clock may run a little ahead of the service's. */
 const CLOCK_SKEW_MS = 30_000;
@@ -532,7 +532,7 @@ export class OwnerControlService extends CollaborationService {
 
 // ---------------------------------------------------------------- Routes
 
-export const CONTROLLER_COOKIE = 'multai_controller';
+export const CONTROLLER_COOKIE = 'pairloop_controller';
 export function readCookie(request: FastifyRequest, name: string): string | undefined {
   for (const part of (request.headers.cookie ?? '').split(';')) {
     const [key, ...value] = part.trim().split('=');
@@ -582,7 +582,7 @@ export async function registerOwnerControlRoutes(app: FastifyInstance, service: 
     throw controllerDenied('controller_required', 'Pair this phone from the desktop first.');
   };
   app.post('/v1/controller/claim', {config: {rateLimit: {max: 10, timeWindow: '1 minute'}}}, async (request: FastifyRequest, reply: FastifyReply) => {
-    const web = request.headers['x-multai-client'] === 'web';
+    const web = request.headers['x-pairloop-client'] === 'web';
     const origin = web ? requireSameOriginClient(request, publicOrigin, webOrigin) : publicOrigin;
     const result = await service.claim(request.body);
     if (web) {
@@ -600,7 +600,7 @@ export async function registerOwnerControlRoutes(app: FastifyInstance, service: 
   app.get('/v1/controller/requests', async request => service.recentRequests(credential(request), request.query));
   app.get('/v1/controller/requests/:id', async request => service.requestStatus(credential(request), params(request).id!));
   app.post('/v1/controller/unpair', async (request, reply) => {
-    const origin = request.headers['x-multai-client'] === 'web' ? requireSameOriginClient(request, publicOrigin, webOrigin) : publicOrigin;
+    const origin = request.headers['x-pairloop-client'] === 'web' ? requireSameOriginClient(request, publicOrigin, webOrigin) : publicOrigin;
     const result = await service.unpair(credential(request));
     reply.header('set-cookie', cookieHeader(origin, CONTROLLER_COOKIE, '', '/v1/controller', 0));
     return result;

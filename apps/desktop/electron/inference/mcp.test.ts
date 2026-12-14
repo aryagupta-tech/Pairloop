@@ -30,7 +30,7 @@ function handle(m){
 }`;
 
 async function fixture(){
-  const directory=await mkdtemp(join(tmpdir(),'multai-mcp-'));cleanup.push(directory);
+  const directory=await mkdtemp(join(tmpdir(),'pairloop-mcp-'));cleanup.push(directory);
   const script=join(directory,'server.mjs');await writeFile(script,FAKE);
   const server:McpServer={id:'s1',name:'fake',command:process.execPath,args:[script],env:{SECRET_NAME:'from-env',ELECTRON_RUN_AS_NODE:'1'},enabled:true};
   return {directory,server};
@@ -46,7 +46,7 @@ describe('MCP over stdio',()=>{
       expect(tools.map(tool=>tool.name)).toEqual(['echo','cwd','fail','hang']);
       expect(tools[2]!.inputSchema).toEqual({type:'object',properties:{}});
       expect(await client.call('echo',{text:'hi'})).toEqual({text:'echo: hi from-env',isError:false});
-      expect((await client.call('cwd',{})).text).toContain('multai-mcp-');
+      expect((await client.call('cwd',{})).text).toContain('pairloop-mcp-');
       expect(await client.call('fail',{})).toEqual({text:'bad input',isError:true});
       await expect(client.call('hang',{},300)).rejects.toMatchObject({code:'MCP_TIMEOUT'});
     }finally{await client.close();}
@@ -54,7 +54,7 @@ describe('MCP over stdio',()=>{
   });
   it('explains a missing command, and the host skips a broken server',async()=>{
     const {directory,server}=await fixture();
-    const missing={...server,id:'s2',name:'missing',command:'multai-no-such-command'};
+    const missing={...server,id:'s2',name:'missing',command:'pairloop-no-such-command'};
     await expect(new McpHost(async()=>[missing]).test(missing,directory)).rejects.toThrow(/wasn’t found/u);
     const host=new McpHost(async()=>[server,missing]);
     try{

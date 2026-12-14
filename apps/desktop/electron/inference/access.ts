@@ -4,7 +4,7 @@
 //   auto  file changes inside the session's private workspace and ordinary commands run;
 //         anything that could reach outside it, delete, install or touch the network asks
 //   full  everything runs without asking (still only as the host's OS user, in the workspace)
-import type {ActionDescriptor} from '@multai/runtime';
+import type {ActionDescriptor} from '@pairloop/runtime';
 
 export type AccessLevel = 'ask' | 'auto' | 'full';
 export const ACCESS_LEVELS: readonly AccessLevel[] = ['ask', 'auto', 'full'];

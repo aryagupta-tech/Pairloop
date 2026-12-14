@@ -29,8 +29,8 @@ export interface AccountOptions {
   openExternal?: (url: string) => Promise<void>;
   now?: () => number;
   hostname?: () => string;
-  /** Link scheme the service's sign-in callback uses: `multai` in release builds. */
-  callbackScheme?: 'multai' | 'multai-dev';
+  /** Link scheme the service's sign-in callback uses: `pairloop` in release builds. */
+  callbackScheme?: 'pairloop' | 'pairloop-dev';
   /** Waits before each retry of a refresh the network dropped. */
   refreshRetries?: readonly number[];
 }
@@ -91,7 +91,7 @@ export class Account {
     this.openExternal = options.openExternal ?? (url => shell.openExternal(url));
     this.now = options.now ?? Date.now;
     this.hostname = options.hostname ?? os.hostname;
-    this.callbackProtocol = `${options.callbackScheme ?? 'multai-dev'}:`;
+    this.callbackProtocol = `${options.callbackScheme ?? 'pairloop-dev'}:`;
     this.refreshRetries = options.refreshRetries ?? REFRESH_RETRIES;
   }
 

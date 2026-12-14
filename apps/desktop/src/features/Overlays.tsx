@@ -54,7 +54,7 @@ export function CommandPalette() {
       { id: 'invite', label: 'Invite people…', group: 'Actions', icon: Users, disabled: !d ? 'Open a chat first' : !owner && 'Only the owner can invite', run: () => app.openOverlay('invite') },
       { id: 'plan', label: 'Switch to Plan mode', group: 'Actions', icon: ListChecks, disabled: !d ? 'Open a chat first' : !owner ? 'Only the owner can switch modes' : running ? 'Stop the agent first' : d.mode === 'plan' && 'Already in Plan', run: () => d && app.setMode(d.id, 'plan') },
       { id: 'build', label: 'Switch to Build mode', group: 'Actions', icon: Hammer, disabled: !d ? 'Open a chat first' : !owner ? 'Only the owner can switch modes' : running ? 'Stop the agent first' : d.mode === 'build' && 'Already in Build', run: () => d && app.setMode(d.id, 'build') },
-      { id: 'focus', label: 'Focus composer', group: 'Navigate', icon: MessageSquare, hint: '/', run: () => window.dispatchEvent(new Event('multai:focus-composer')) },
+      { id: 'focus', label: 'Focus composer', group: 'Navigate', icon: MessageSquare, hint: '/', run: () => window.dispatchEvent(new Event('pairloop:focus-composer')) },
       { id: 'sidebar', label: 'Toggle sidebar', group: 'Navigate', icon: PanelLeft, hint: 'Mod+B', run: app.toggleSidebar },
       { id: 'panel', label: inspectorOpen ? 'Hide side panel' : 'Show side panel', group: 'Navigate', icon: PanelRight, hint: 'Mod+Shift+B', disabled: !d && 'Open a chat first', run: () => app.setInspector(!inspectorOpen) },
       { id: 'changes', label: 'Show changes', group: 'Navigate', icon: FileDiff, disabled: !d && 'Open a chat first', run: () => app.setInspector(true, 'changes') },
@@ -236,7 +236,7 @@ export function SettingsDialog() {
                 )}
               </SettingsGroup>
               <SettingsGroup title="How payment works">
-                <p className="settings-note">Your MultAI account identifies you to the team. The host’s selected connection decides which provider is used and who pays. Joining someone else’s session never uses your key.</p>
+                <p className="settings-note">Your Pairloop account identifies you to the team. The host’s selected connection decides which provider is used and who pays. Joining someone else’s session never uses your key.</p>
               </SettingsGroup>
             </>
           )}
@@ -245,7 +245,7 @@ export function SettingsDialog() {
           {section === 'shortcuts' && <ShortcutList />}
           {section === 'notifications' && (
             <SettingsGroup title="Notifications">
-              <p className="settings-note">Notifications are off. When enabled, MultAI will ask your operating system for permission and only notify for approvals and mentions while the window is in the background.</p>
+              <p className="settings-note">Notifications are off. When enabled, Pairloop will ask your operating system for permission and only notify for approvals and mentions while the window is in the background.</p>
               <Button size="sm" disabled title="Native notifications aren’t wired up yet">Turn on notifications</Button>
             </SettingsGroup>
           )}
@@ -495,7 +495,7 @@ export function JoinDialog() {
   const submit = async () => {
     const token = live.parseInvite(input);
     if (!token) {
-      setError('That doesn’t look like a MultAI invitation link or code.');
+      setError('That doesn’t look like a Pairloop invitation link or code.');
       return;
     }
     setError(null);

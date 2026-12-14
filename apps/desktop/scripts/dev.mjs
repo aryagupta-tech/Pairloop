@@ -17,7 +17,7 @@ const node = process.execPath;
 await new Promise((resolve, reject) => {
   const child = spawn(node, [path.join(root, 'scripts/build-electron.mjs'), '--dev'], {
     stdio: 'inherit',
-    env: { ...process.env, MULTAI_DEV_SERVER_URL: url },
+    env: { ...process.env, PAIRLOOP_DEV_SERVER_URL: url },
   });
   child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`electron build exited ${code}`))));
 });

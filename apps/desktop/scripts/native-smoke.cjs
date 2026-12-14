@@ -8,7 +8,7 @@ const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const {spawn, execFileSync} = require('node:child_process');
-const PREFIX = 'MULTAI_NATIVE_SMOKE ';
+const PREFIX = 'PAIRLOOP_NATIVE_SMOKE ';
 const appRoot = path.resolve(__dirname, '..');
 const repositoryRoot = path.resolve(appRoot, '..', '..');
 
@@ -26,7 +26,7 @@ async function launch() {
   const preload = path.join(appRoot, 'dist', 'electron', 'preload.cjs');
   const renderer = path.join(appRoot, 'dist', 'renderer', 'index.html');
   for (const file of [main, preload, renderer]) if (!fs.statSync(file).isFile()) throw new Error('Build the desktop first.');
-  const profile = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'multai-native-smoke-')));
+  const profile = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pairloop-native-smoke-')));
   fs.chmodSync(profile, 0o700);
   let expectedCommit = '';
   try {expectedCommit = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {cwd: repositoryRoot, encoding: 'utf8'}).trim();} catch { /* A source checkout is required for this development smoke. */ }
@@ -51,7 +51,7 @@ async function launch() {
   const interrupt = () => {interrupted = true; kill();};
   try {
     const executable = require('electron');
-    const environment = {...process.env, MULTAI_NATIVE_SMOKE_PROFILE: profile, MULTAI_NATIVE_SMOKE_COMMIT: expectedCommit};
+    const environment = {...process.env, PAIRLOOP_NATIVE_SMOKE_PROFILE: profile, PAIRLOOP_NATIVE_SMOKE_COMMIT: expectedCommit};
     // The smoke never imports API/provider credentials from its launch environment.
     for (const name of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'KIMI_API_KEY', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_CLIENT_ID', 'ACCESS_TOKEN', 'REFRESH_TOKEN', 'ELECTRON_RUN_AS_NODE', 'NODE_OPTIONS', 'NODE_PATH']) delete environment[name];
     child = spawn(executable, [__filename], {cwd: appRoot, env: environment, stdio: ['ignore', 'pipe', 'ignore'], detached: process.platform !== 'win32'});
@@ -86,7 +86,7 @@ async function launch() {
 
 function nativeHarness() {
   const {app, BrowserWindow, clipboard, dialog, safeStorage} = require('electron');
-  const profile = process.env.MULTAI_NATIVE_SMOKE_PROFILE;
+  const profile = process.env.PAIRLOOP_NATIVE_SMOKE_PROFILE;
   let step = 'initialize';
   let desired;
   let finishing = false;
@@ -107,7 +107,7 @@ function nativeHarness() {
   process.on('uncaughtException', () => finish(false, 'uncaught_exception'));
   process.on('unhandledRejection', () => finish(false, 'unhandled_rejection'));
   try {
-    assert(typeof profile === 'string' && path.basename(profile).startsWith('multai-native-smoke-'), 'isolated_profile_required');
+    assert(typeof profile === 'string' && path.basename(profile).startsWith('pairloop-native-smoke-'), 'isolated_profile_required');
     assert(fs.lstatSync(profile).isDirectory() && !fs.lstatSync(profile).isSymbolicLink(), 'invalid_profile');
     step = 'isolated_native_paths';
     const appData = path.join(profile, 'app-data');
@@ -129,7 +129,7 @@ function nativeHarness() {
     app.whenReady().then(() => {if (process.platform === 'darwin') app.dock?.hide();});
     app.once('browser-window-created', (_event, window) => {
       const contents = window.webContents;
-      setImmediate(()=>app.emit('open-url',{preventDefault(){}},`multai-dev://join?token=${'A'.repeat(43)}`));
+      setImmediate(()=>app.emit('open-url',{preventDefault(){}},`pairloop-dev://join?token=${'A'.repeat(43)}`));
       contents.once('did-fail-load', (_loadEvent, _code, _description, _url, mainFrame) => {if (mainFrame) finish(false, 'renderer_load_failed');});
       contents.once('did-finish-load', () => {
         void (async () => {
@@ -141,7 +141,7 @@ function nativeHarness() {
           step = 'renderer_ready';
           let ready = false;
           for (let attempt = 0; attempt < 100; attempt++) {
-            ready = await contents.executeJavaScript("Boolean(window.multai && document.querySelector('#root')?.childElementCount)");
+            ready = await contents.executeJavaScript("Boolean(window.pairloop && document.querySelector('#root')?.childElementCount)");
             if (ready) break;
             await new Promise(resolve => setTimeout(resolve, 25));
           }
@@ -160,14 +160,14 @@ function nativeHarness() {
           const approvedBackend = available && (process.platform !== 'linux' || ['gnome_libsecret', 'kwallet', 'kwallet5', 'kwallet6'].includes(backend));
           const expectedDenial = approvedBackend ? 'signed_out' : 'secure_storage_unavailable';
           const observed = await contents.executeJavaScript(`(async () => {
-            const build = await window.multai.getBuildInfo();
-            const health = await window.multai.service.health();
-            const auth = await window.multai.service.authState();
-            const connections = await window.multai.inference.list();
+            const build = await window.pairloop.getBuildInfo();
+            const health = await window.pairloop.service.health();
+            const auth = await window.pairloop.service.authState();
+            const connections = await window.pairloop.inference.list();
             const sessionId='11111111-1111-4111-8111-111111111111';
-            const review=await window.multai.service.review(sessionId,{kind:'acceptance'});
-            const verification=await window.multai.inference.verify({sessionId,connectionId:'22222222-2222-4222-8222-222222222222',model:'synthetic-unavailable-model'});
-            const conflict=await window.multai.inference.conflictContext(sessionId);
+            const review=await window.pairloop.service.review(sessionId,{kind:'acceptance'});
+            const verification=await window.pairloop.inference.verify({sessionId,connectionId:'22222222-2222-4222-8222-222222222222',model:'synthetic-unavailable-model'});
+            const conflict=await window.pairloop.inference.conflictContext(sessionId);
             return {
               build, health, authStatus: auth.status,
               inferenceDenied: connections.ok === false,
@@ -178,9 +178,9 @@ function nativeHarness() {
                 conflict: conflict.ok === false ? conflict.error.code : null,
               },
               nodeUnavailable: typeof process === 'undefined' && typeof require === 'undefined',
-              bridgeFrozen: Object.isFrozen(window.multai),
+              bridgeFrozen: Object.isFrozen(window.pairloop),
               rendererMounted: Boolean(document.querySelector('#root')?.childElementCount),
-              titlePresent: document.body.textContent.includes('MultAI')
+              titlePresent: document.body.textContent.includes('Pairloop')
             };
           })()`);
           assert(observed.nodeUnavailable && observed.bridgeFrozen && observed.rendererMounted && observed.titlePresent, 'renderer_bridge_contract');
@@ -194,30 +194,30 @@ function nativeHarness() {
           assert(typeof clipboard?.readText==='function','clipboard_read_unavailable');
           assert(typeof clipboard?.writeText==='function','clipboard_write_unavailable');
           const oldClipboard=await clipboard.readText();
-          const clipboardProbe=`MultAI QA ${crypto.randomUUID()}`;
+          const clipboardProbe=`Pairloop QA ${crypto.randomUUID()}`;
           try{
             step='clipboard_ipc';
-            assert(await contents.executeJavaScript('typeof window.multai.writeClipboard')==='function','clipboard_bridge_missing');
-            const copied=await contents.executeJavaScript(`window.multai.writeClipboard(${JSON.stringify(clipboardProbe)})`);
+            assert(await contents.executeJavaScript('typeof window.pairloop.writeClipboard')==='function','clipboard_bridge_missing');
+            const copied=await contents.executeJavaScript(`window.pairloop.writeClipboard(${JSON.stringify(clipboardProbe)})`);
             assert(copied.ok===true&&await clipboard.readText()===clipboardProbe,'native_clipboard_roundtrip');
             step='clipboard_validation';
-            const malformed=await contents.executeJavaScript('window.multai.writeClipboard({invalid:true})');
+            const malformed=await contents.executeJavaScript('window.pairloop.writeClipboard({invalid:true})');
             assert(malformed.ok===false,'native_clipboard_validation');
           }finally{await clipboard.writeText(oldClipboard);}
 
           assert(observed.build.channel === 'development' && typeof observed.build.dirty === 'boolean' && Number.isFinite(Date.parse(observed.build.builtAt)), 'development_build_provenance');
-          assert(process.env.MULTAI_NATIVE_SMOKE_COMMIT && observed.build.commit === process.env.MULTAI_NATIVE_SMOKE_COMMIT, 'compiled_commit_mismatch');
+          assert(process.env.PAIRLOOP_NATIVE_SMOKE_COMMIT && observed.build.commit === process.env.PAIRLOOP_NATIVE_SMOKE_COMMIT, 'compiled_commit_mismatch');
           assert(observed.health.reachable === true && observed.health.database === 'ready', 'real_backend_not_ready');
-          assert(protocolAttempts === 1 && protocolName === 'multai-dev', 'development_protocol_intent');
+          assert(protocolAttempts === 1 && protocolName === 'pairloop-dev', 'development_protocol_intent');
           step = 'untrusted_window_ipc';
           const untrusted = new BrowserWindow({show: false, webPreferences: {preload: path.join(appRoot, 'dist', 'electron', 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false}});
-          await untrusted.loadURL('data:text/html,<title>MultAI software-test untrusted document</title>');
-          const untrustedRejected = await untrusted.webContents.executeJavaScript("window.multai.getBuildInfo().then(() => false, () => true)");
+          await untrusted.loadURL('data:text/html,<title>Pairloop software-test untrusted document</title>');
+          const untrustedRejected = await untrusted.webContents.executeJavaScript("window.pairloop.getBuildInfo().then(() => false, () => true)");
           untrusted.destroy();
           assert(untrustedRejected === true, 'untrusted_window_bridge_was_accepted');
           step = 'os_crypto_capability';
-          let roundTrip = process.env.MULTAI_NATIVE_SMOKE_KEYRING === '1' ? 'unavailable' : 'not_requested';
-          if (process.env.MULTAI_NATIVE_SMOKE_KEYRING === '1' && approvedBackend) {
+          let roundTrip = process.env.PAIRLOOP_NATIVE_SMOKE_KEYRING === '1' ? 'unavailable' : 'not_requested';
+          if (process.env.PAIRLOOP_NATIVE_SMOKE_KEYRING === '1' && approvedBackend) {
             const synthetic = crypto.randomBytes(32).toString('hex');
             const encrypted = safeStorage.encryptString(synthetic);
             assert(safeStorage.decryptString(encrypted) === synthetic, 'os_crypto_round_trip');

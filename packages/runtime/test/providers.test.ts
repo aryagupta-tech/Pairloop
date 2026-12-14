@@ -94,7 +94,7 @@ test('ChatGPT uses OAuth public Responses constraints and namespaces local funct
   assert.equal(Object.hasOwn(body!, 'max_output_tokens'), false);
   assert.equal(Object.hasOwn(body!, 'previous_response_id'), false);
   assert.equal((body?.tools as Record<string, unknown>[])[0]?.type, 'namespace');
-  assert.equal((body?.tools as Record<string, unknown>[])[0]?.name, 'multai');
+  assert.equal((body?.tools as Record<string, unknown>[])[0]?.name, 'pairloop');
 });
 
 test('partial, failed, unknown and aborted provider turns dispatch no tools or automatic retry', async () => {
@@ -149,7 +149,7 @@ test('a stream without a Content-Type is read; an explicit non-stream type or a 
 
 test('ChatGPT items that arrive only while streaming are kept when the final output list is empty', async () => {
   // Observed from the ChatGPT plan backend: response.completed carries output: [] and the items come earlier.
-  const call = {type: 'function_call', call_id: 'c1', name: 'read_file', namespace: 'multai', arguments: '{"path":"a.txt"}'};
+  const call = {type: 'function_call', call_id: 'c1', name: 'read_file', namespace: 'pairloop', arguments: '{"path":"a.txt"}'};
   const message = {type: 'message', role: 'assistant', content: [{type: 'output_text', text: 'It says hi.'}]};
   const turns = [
     [{type: 'response.output_item.done', item: {type: 'reasoning', id: 'r1', encrypted_content: 'opaque', summary: []}}, {type: 'response.output_item.done', item: call}, {type: 'response.completed', response: {status: 'completed', output: [], usage: {input_tokens: 5, output_tokens: 2}}}],

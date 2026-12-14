@@ -93,7 +93,7 @@ export class ExecutionService extends CollaborationService {
   async startup():Promise<void> {
     const guard=await this.db.connect();
     try {
-      const lock=await guard.query<{acquired:boolean}>("SELECT pg_try_advisory_lock(hashtextextended(current_database()||current_schema()||':multai.service',0)) AS acquired");
+      const lock=await guard.query<{acquired:boolean}>("SELECT pg_try_advisory_lock(hashtextextended(current_database()||current_schema()||':pairloop.service',0)) AS acquired");
       if (!lock.rows[0]?.acquired) throw new Error('A service already owns this database.');
       this.guard=guard;
       guard.on('error',()=>{if(this.guard===guard){this.guard=undefined;guard.release(true);}});
@@ -340,7 +340,7 @@ export class ExecutionService extends CollaborationService {
         ORDER BY e.sequence DESC LIMIT 200`,[session.id]);
       const latest=await client.query<{sequence:number}>('SELECT COALESCE(max(sequence),0)::int AS sequence FROM shared_events WHERE session_id=$1',[session.id]);
       return {title:session.title,mode:session.mode,throughSequence:latest.rows[0]!.sequence,
-        events:events.rows.reverse().map(event=>({sequence:event.sequence,type:event.type,author:event.type==='reviewer.comment'?`${event.payload.reviewerName??'Guest'} (browser reviewer)`:event.name??'MultAI',text:(event.payload.text??event.payload.summary??event.payload.tool??'').slice(0,4000)})).filter(event=>event.text||event.type==='participant.admitted')};
+        events:events.rows.reverse().map(event=>({sequence:event.sequence,type:event.type,author:event.type==='reviewer.comment'?`${event.payload.reviewerName??'Guest'} (browser reviewer)`:event.name??'Pairloop',text:(event.payload.text??event.payload.summary??event.payload.tool??'').slice(0,4000)})).filter(event=>event.text||event.type==='participant.admitted')};
     });
   }
   async postBrief(actor:Actor,sessionId:string,input:unknown){

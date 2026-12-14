@@ -25,25 +25,25 @@ if json.load(open(sys.argv[1])).get('Status') == 'Enabled':
     raise SystemExit('Versioned bucket storage is outside this reviewed retention budget.')
 PY
 # pg_dump custom archives are transactionally consistent; no plaintext file exists.
-if ! docker compose --env-file "$config" -f "$compose" exec -T --user postgres database pg_dump -U multai_admin -d multai --format=custom --no-owner --no-acl 2>"$work/private-errors" \
+if ! docker compose --env-file "$config" -f "$compose" exec -T --user postgres database pg_dump -U pairloop_admin -d pairloop --format=custom --no-owner --no-acl 2>"$work/private-errors" \
   | python3 "$script_dir/bounded-stream.py" 268435456 \
   | age --encrypt --recipient "$recipient" >"$file"; then
   echo 'Encrypted backup failed or exceeded the reviewed 256 MiB dump budget. Nothing was uploaded.' >&2
   exit 1
 fi
 sha256sum "$file" | awk '{print $1}' >"$file.sha256"
-daily="multai-backups/$resource_id/daily/$(date -u +%F).dump.age"
+daily="pairloop-backups/$resource_id/daily/$(date -u +%F).dump.age"
 upload(){
   aws s3 cp "$file" "s3://$bucket/$1" --only-show-errors --sse AES256 >/dev/null 2>"$work/private-errors" \
     && aws s3 cp "$file.sha256" "s3://$bucket/$1.sha256" --only-show-errors --sse AES256 >/dev/null 2>"$work/private-errors"
 }
 if ! upload "$daily"; then echo 'Backup upload was not confirmed. Existing prior-day backups were not changed.' >&2; exit 1; fi
 if [[ "$(date -u +%u)" == 7 ]]; then
-  if ! upload "multai-backups/$resource_id/weekly/$(date -u +%G-W%V).dump.age"; then echo 'Daily backup uploaded, but weekly backup was not confirmed.' >&2; exit 1; fi
+  if ! upload "pairloop-backups/$resource_id/weekly/$(date -u +%G-W%V).dump.age"; then echo 'Daily backup uploaded, but weekly backup was not confirmed.' >&2; exit 1; fi
 fi
 for kind in daily weekly; do
-  if ! aws s3api list-objects-v2 --bucket "$bucket" --prefix "multai-backups/$resource_id/$kind/" --max-keys 1000 --no-paginate >"$work/list.json" 2>"$work/private-errors"; then echo 'Backup uploaded, but retention listing failed.' >&2; exit 1; fi
-  python3 "$script_dir/prune-backups.py" "multai-backups/$resource_id/" "$kind" <"$work/list.json" >"$work/expired"
+  if ! aws s3api list-objects-v2 --bucket "$bucket" --prefix "pairloop-backups/$resource_id/$kind/" --max-keys 1000 --no-paginate >"$work/list.json" 2>"$work/private-errors"; then echo 'Backup uploaded, but retention listing failed.' >&2; exit 1; fi
+  python3 "$script_dir/prune-backups.py" "pairloop-backups/$resource_id/" "$kind" <"$work/list.json" >"$work/expired"
   while IFS= read -r key; do
     if ! aws s3 rm "s3://$bucket/$key" --only-show-errors >/dev/null 2>"$work/private-errors"; then echo 'Backup uploaded, but one scoped retention deletion failed.' >&2; exit 1; fi
   done <"$work/expired"

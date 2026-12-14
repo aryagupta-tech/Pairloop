@@ -1,10 +1,10 @@
 {
-  "name": "@multai/mobile",
+  "name": "@pairloop/mobile",
   "version": "0.1.5",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "MultAI Companion for Android (Capacitor shell around the shared companion screens)",
+  "description": "Pairloop Companion for Android (Capacitor shell around the shared companion screens)",
   "scripts": {
     "build:web": "vite build",
     "test": "node --import tsx --test test/*.test.ts",
@@ -17,8 +17,8 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/browser": "8.0.5",
     "@capacitor/core": "8.5.3",
-    "@multai/companion-core": "0.1.0",
-    "@multai/companion-ui": "0.1.0",
+    "@pairloop/companion-core": "0.1.0",
+    "@pairloop/companion-ui": "0.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

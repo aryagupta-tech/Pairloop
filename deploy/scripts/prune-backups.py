@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print only expired, exactly scoped MultAI backup object keys from S3 JSON."""
+"""Print only expired, exactly scoped Pairloop backup object keys from S3 JSON."""
 import datetime
 import json
 import re
@@ -8,7 +8,7 @@ import sys
 if len(sys.argv) != 3:
     raise SystemExit('A resource prefix and daily/weekly kind are required.')
 prefix, kind = sys.argv[1:]
-if not re.fullmatch(r'multai-backups/[a-z0-9][a-z0-9-]{2,40}/', prefix) or kind not in ['daily','weekly']:
+if not re.fullmatch(r'pairloop-backups/[a-z0-9][a-z0-9-]{2,40}/', prefix) or kind not in ['daily','weekly']:
     raise SystemExit('Invalid backup retention scope.')
 listing = json.load(sys.stdin)
 if listing.get('IsTruncated'):

@@ -26,7 +26,7 @@ public class CompanionSecurityTest {
 
     @Test
     public void credentialsCannotBeBackedUpAndInternetIsAvailable() {
-        assertTrue(context.getPackageName().equals("si.multai.companion") || context.getPackageName().equals("si.multai.companion.test"));
+        assertTrue(context.getPackageName().equals("si.pairloop.companion") || context.getPackageName().equals("si.pairloop.companion.test"));
         assertEquals(0, context.getApplicationInfo().flags & ApplicationInfo.FLAG_ALLOW_BACKUP);
         assertEquals(PackageManager.PERMISSION_GRANTED, context.checkSelfPermission(android.Manifest.permission.INTERNET));
     }
@@ -34,9 +34,9 @@ public class CompanionSecurityTest {
     @Test
     public void onlyExactAppPathsAndThisBuildsCallbackAreRegistered() {
         boolean test = context.getPackageName().endsWith(".test");
-        String origin = test ? "https://localhost" : "https://api.multai.si";
-        String scheme = test ? "multai-companion-dev" : "multai-companion";
-        String otherScheme = test ? "multai-companion" : "multai-companion-dev";
+        String origin = test ? "https://localhost" : "https://api.pairloop.si";
+        String scheme = test ? "pairloop-companion-dev" : "pairloop-companion";
+        String otherScheme = test ? "pairloop-companion" : "pairloop-companion-dev";
         assertTrue(handles(origin + "/app/#join=" + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
         assertTrue(handles(origin + "/app#pair=K7Q2-M9XD-4TPR"));
         assertFalse(handles(origin + "/application#join=" + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));

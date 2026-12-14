@@ -1,7 +1,7 @@
 // The composer's shortcuts: `/` commands, `@` file mentions and `!` terminal commands. Pure, so the
 // rules for when the list opens and what a pick inserts can be tested without the DOM.
 
-/** `app` commands act in MultAI and send nothing; `agent` commands are sent and expanded by the host. */
+/** `app` commands act in Pairloop and send nothing; `agent` commands are sent and expanded by the host. */
 export interface SlashCommand {
   name: string;
   description: string;

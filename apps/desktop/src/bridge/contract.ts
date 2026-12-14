@@ -109,7 +109,7 @@ export interface ServiceApi {
 export interface DesktopBridge {
   writeClipboard(text:string):Promise<Result<null>>;
   getBuildInfo(): Promise<BuildInfo>;
-  /** A newer published MultAI release, or null when this one is current or the check couldn't run. */
+  /** A newer published Pairloop release, or null when this one is current or the check couldn't run. */
   checkForUpdate(): Promise<{ version: string; url: string } | null>;
   pickProjectFolder(): Promise<FolderPick>;
   service: ServiceApi;
@@ -119,20 +119,20 @@ export interface DesktopBridge {
 }
 
 export const IPC = {
-  clipboard:'multai:clipboard-write',
-  joinReady:'multai:join-ready',
-  buildInfo: 'multai:build-info',
-  updateCheck: 'multai:update-check',
-  pickFolder: 'multai:pick-folder',
-  invoke: 'multai:service',
-  authChanged: 'multai:auth-changed',
-  liveEvents: 'multai:live-events',
-  liveStatus: 'multai:live-status',
-  livePresence: 'multai:live-presence',
-  joinLink: 'multai:join-link',
+  clipboard:'pairloop:clipboard-write',
+  joinReady:'pairloop:join-ready',
+  buildInfo: 'pairloop:build-info',
+  updateCheck: 'pairloop:update-check',
+  pickFolder: 'pairloop:pick-folder',
+  invoke: 'pairloop:service',
+  authChanged: 'pairloop:auth-changed',
+  liveEvents: 'pairloop:live-events',
+  liveStatus: 'pairloop:live-status',
+  livePresence: 'pairloop:live-presence',
+  joinLink: 'pairloop:join-link',
 } as const;
 
-/** Service operations routed through the single validated `multai:service` channel. */
+/** Service operations routed through the single validated `pairloop:service` channel. */
 export type ServiceOp =
   | 'review'
   | 'health' | 'authState' | 'signIn' | 'cancelSignIn' | 'signOut' | 'listSessions' | 'getSession' | 'readEvents'

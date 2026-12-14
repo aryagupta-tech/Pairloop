@@ -15,7 +15,7 @@ const runIssues=new Map<string,{error:ServiceError;connectionId:string}>();
 let unsubscribe:(()=>void)|null=null;
 const dispatches=new Map<string,Promise<void>>();
 const currentUser=()=>useApp.getState().account?.id??null;
-const changed=()=>{if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('multai:selection-changed'));};
+const changed=()=>{if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('pairloop:selection-changed'));};
 const showError=(error:ServiceError,sessionId?:string)=>{
   const selection=getSelection();
   if(sessionId&&selection){runIssues.set(sessionId,{error,connectionId:selection.connectionId});changed();}
@@ -38,7 +38,7 @@ export function getConnections():ConnectionSummary[]{return connections.filter(c
 
 /** How much time and output the agent may spend per run; remembered per account on this device. */
 export type Effort='low'|'medium'|'high'|'xhigh'|'max';
-const effortKey=(user:string|null)=>`multai.effort.v1:${user??'signed-out'}`;
+const effortKey=(user:string|null)=>`pairloop.effort.v1:${user??'signed-out'}`;
 export function getEffort():Effort {
   try{const value=localStorage.getItem(effortKey(currentUser()));return value==='low'||value==='high'||value==='xhigh'||value==='max'?value:'medium';}catch{return 'medium';}
 }
@@ -55,7 +55,7 @@ export function webSearchSupported():boolean {
   const connection=getSelectedConnection();
   return Boolean(connection&&['openai','chatgpt','anthropic'].includes(connection.provider));
 }
-const webSearchKey=(user:string|null)=>`multai.web-search.v1:${user??'signed-out'}`;
+const webSearchKey=(user:string|null)=>`pairloop.web-search.v1:${user??'signed-out'}`;
 function storedWebSearch():Record<string,boolean>{
   try{const raw=JSON.parse(localStorage.getItem(webSearchKey(currentUser()))??'{}') as Record<string,unknown>;return Object.fromEntries(Object.entries(raw).filter((entry):entry is [string,boolean]=>entry[1]===true));}catch{return {};}
 }
@@ -185,7 +185,7 @@ async function resolveDirections(sessionId:string):Promise<DirectionResolution|n
   return new Promise(resolve=>{
     let done=false;
     const canceled=()=>{const latest=getSelection();if(openedEpoch!==accountEpoch||latest?.connectionId!==openedSelection.connectionId||latest?.model!==openedSelection.model)finish(null);};
-    const finish=(value:DirectionResolution|null)=>{if(done)return;done=true;window.removeEventListener('multai:selection-changed',canceled);dialog.close();dialog.remove();if(previous instanceof HTMLElement)previous.focus();resolve(value);};
+    const finish=(value:DirectionResolution|null)=>{if(done)return;done=true;window.removeEventListener('pairloop:selection-changed',canceled);dialog.close();dialog.remove();if(previous instanceof HTMLElement)previous.focus();resolve(value);};
     const showAdvice=(analysis:ConflictAnalysis)=>{
       advice.replaceChildren();const summary=document.createElement('p');summary.textContent=`Agent’s assessment (advice): ${analysis.summary}`;advice.append(summary);
       for(const conflict of analysis.possibleConflicts){
@@ -207,7 +207,7 @@ async function resolveDirections(sessionId:string):Promise<DirectionResolution|n
       }catch{if(!done)advice.textContent='The comparison failed. Your decision is still required.';}
       finally{if(!done)ask.disabled=false;}
     };
-    window.addEventListener('multai:selection-changed',canceled);
+    window.addEventListener('pairloop:selection-changed',canceled);
     cancel.onclick=()=>finish(null);dialog.oncancel=event=>{event.preventDefault();finish(null);};
     form.onsubmit=event=>{event.preventDefault();const resolution=input.value.trim();if(resolution&&resolution.length<=8000)finish({instructionId,resolution,resolutionFingerprint:context.fingerprint});else input.focus();};
     dialog.showModal();cancel.focus();
@@ -264,7 +264,7 @@ export async function writeBrief(sessionId:string,quiet=false):Promise<void> {
   finally{briefing.delete(sessionId);}
 }
 
-const accessKey=(userId:string)=>`multai.access.v1:${userId}`;
+const accessKey=(userId:string)=>`pairloop.access.v1:${userId}`;
 function storedAccess(userId:string):Record<string,AccessLevel>{
   try{const raw=JSON.parse(localStorage.getItem(accessKey(userId))??'{}') as Record<string,unknown>;return Object.fromEntries(Object.entries(raw).filter((entry):entry is [string,AccessLevel]=>entry[1]==='auto'||entry[1]==='full'));}catch{return {};}
 }

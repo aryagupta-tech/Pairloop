@@ -1,7 +1,7 @@
 {
   "status": "proposed-not-provisioned",
   "owner": "<owner-selected-operator>",
-  "purpose": "MultAI collaboration service only",
+  "purpose": "Pairloop collaboration service only",
   "region": "ap-south-1",
   "recurringBaselineUsd": 13,
   "resources": {

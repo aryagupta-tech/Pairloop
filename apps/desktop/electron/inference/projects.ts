@@ -1,5 +1,5 @@
 // The host's real projects. A project is a git checkout the host chose; each session in it gets its own
-// git worktree on a `multai/…` branch, so the agent never edits the host's checkout directly. Only the
+// git worktree on a `pairloop/…` branch, so the agent never edits the host's checkout directly. Only the
 // host's buttons (keep, apply, discard, push) move work between the two, and every one of them is
 // all-or-nothing. Paths stay in the main process; the renderer sees ids and display hints.
 import {execFile,spawnSync} from 'node:child_process';
@@ -42,7 +42,7 @@ export function hostPath():string {
   if(process.platform==='win32')return loginPath=process.env.PATH??'';
   try{
     const shell=process.env.SHELL&&path.isAbsolute(process.env.SHELL)?process.env.SHELL:'/bin/zsh';
-    const marker='__MULTAI_PATH__';
+    const marker='__PAIRLOOP_PATH__';
     const result=spawnSync(shell,['-lc',`printf '${marker}%s${marker}' "$PATH"`],{encoding:'utf8',timeout:5000,env:{HOME:os.homedir(),USER:os.userInfo().username,SHELL:shell}});
     const found=result.stdout?.split(marker)[1];
     loginPath=found?`${found}${path.delimiter}${fallback}`:fallback;
@@ -175,11 +175,11 @@ async function writeWork(root:string,info:WorkInfo):Promise<void>{
 async function identityArgs(root:string):Promise<string[]>{
   const email=(await git(root,['config','user.email'],{allowFail:true})).stdout.trim();
   const name=(await git(root,['config','user.name'],{allowFail:true})).stdout.trim();
-  return [...(name?[]:['-c','user.name=MultAI']),...(email?[]:['-c','user.email=multai@localhost'])];
+  return [...(name?[]:['-c','user.name=Pairloop']),...(email?[]:['-c','user.email=pairloop@localhost'])];
 }
 
 /**
- * Creates the session's worktree at `root` on a new `multai/<title>-<id>` branch from the project's HEAD.
+ * Creates the session's worktree at `root` on a new `pairloop/<title>-<id>` branch from the project's HEAD.
  * With `carry`, the host's uncommitted edits and new files become one starting commit on that branch,
  * read without touching the host's checkout (no stash entry, no index change), so the agent starts
  * from exactly what the host sees and the review shows only the agent's work.
@@ -189,7 +189,7 @@ export async function createWork(input:{root:string;sessionId:string;projectId:s
   if(existing)return existing;
   const projectRoot=input.project.root;
   const status=await gitStatus(projectRoot);
-  const branch=`multai/${slug(input.title)||'session'}-${input.sessionId.slice(0,6)}`;
+  const branch=`pairloop/${slug(input.title)||'session'}-${input.sessionId.slice(0,6)}`;
   await mkdir(path.dirname(input.root),{recursive:true,mode:0o700});
   // An empty leftover directory is fine for git; anything else means a half-made workspace.
   const leftover=await readdir(input.root).catch(()=>null);
@@ -282,7 +282,7 @@ async function revertFileNow(root:string,info:WorkInfo,file:string):Promise<void
 /** Commits the agent's work on the session branch. The host's own checkout is not touched. */
 export function keepWork(root:string,info:WorkInfo,message:string):Promise<{commit:string;branch:string}>{return serial(root,()=>keepWorkNow(root,info,message));}
 async function keepWorkNow(root:string,info:WorkInfo,message:string):Promise<{commit:string;branch:string}>{
-  const text=message.trim().slice(0,2000)||'Changes from a MultAI session';
+  const text=message.trim().slice(0,2000)||'Changes from a Pairloop session';
   await git(root,['add','-A']);
   if((await git(root,['diff','--cached','--quiet'],{allowFail:true})).code===0){
     const head=(await git(root,['rev-parse','HEAD'])).stdout.trim();
@@ -318,7 +318,7 @@ export async function listWorkFiles(root:string,limit=20_000):Promise<{files:str
   return {files:out.slice(0,limit),truncated:out.length>limit};
 }
 
-const checkpointRef=(info:WorkInfo,commit:string)=>`refs/multai/checkpoints/${info.sessionId}/${commit}`;
+const checkpointRef=(info:WorkInfo,commit:string)=>`refs/pairloop/checkpoints/${info.sessionId}/${commit}`;
 /**
  * The worktree as a commit, made through a temporary index so the worktree's own index and HEAD stay
  * as they are. Ignored files are left out, like everywhere else in the review.
@@ -335,12 +335,12 @@ export async function snapshotTree(root:string):Promise<string>{
     return (await git(root,['write-tree'],{env})).stdout.trim();
   }finally{await unlink(index).catch(()=>undefined);}
 }
-/** Saves the worktree before a run. Kept under refs/multai so git's cleanup doesn't remove it. */
+/** Saves the worktree before a run. Kept under refs/pairloop so git's cleanup doesn't remove it. */
 export function snapshotWork(root:string,instruction:string):Promise<Checkpoint|null>{
   return serial(root,async()=>{
     const info=await readWork(root);if(!info)return null;
     const tree=await snapshotTree(root);
-    const commit=(await git(root,['-c','user.name=MultAI','-c','user.email=multai@localhost','commit-tree',tree,'-p','HEAD','-m','MultAI checkpoint'])).stdout.trim();
+    const commit=(await git(root,['-c','user.name=Pairloop','-c','user.email=pairloop@localhost','commit-tree',tree,'-p','HEAD','-m','Pairloop checkpoint'])).stdout.trim();
     const list=info.checkpoints??[];
     const last=list.at(-1);
     const checkpoint={commit,at:new Date().toISOString(),instruction:instruction.replace(/\s+/gu,' ').trim().slice(0,120)};
@@ -404,7 +404,7 @@ export async function discardWork(root:string,project:Pick<ProjectRecord,'root'>
   await git(project.root,['worktree','prune'],{allowFail:true});
   if(options.deleteBranch)await git(project.root,['branch','-D',options.branch],{allowFail:true});
   const sessionId=path.basename(root);
-  const refs=(await git(project.root,['for-each-ref','--format=%(refname)',`refs/multai/checkpoints/${sessionId}/`],{allowFail:true})).stdout.split('\n').filter(Boolean);
+  const refs=(await git(project.root,['for-each-ref','--format=%(refname)',`refs/pairloop/checkpoints/${sessionId}/`],{allowFail:true})).stdout.split('\n').filter(Boolean);
   for(const ref of refs)await git(project.root,['update-ref','-d',ref],{allowFail:true});
   await unlink(infoFile(root)).catch(()=>undefined);
 }
@@ -439,7 +439,7 @@ export async function pushWork(root:string,info:WorkInfo):Promise<{remote:string
 export async function openPullRequest(root:string,info:WorkInfo,input:{title:string;body:string}):Promise<{url:string;created:boolean}>{
   const remote=(await git(root,['remote','get-url','origin'],{allowFail:true})).stdout.trim()||null;
   const repo=githubRepo(remote);
-  if(!repo)throw new ProjectError('NOT_GITHUB','The branch was pushed. Opening a pull request from MultAI works with GitHub remotes; open it on your git host instead.');
+  if(!repo)throw new ProjectError('NOT_GITHUB','The branch was pushed. Opening a pull request from Pairloop works with GitHub remotes; open it on your git host instead.');
   const base=info.baseBranch??((await git(root,['symbolic-ref','--short','-q','refs/remotes/origin/HEAD'],{allowFail:true})).stdout.trim().replace(/^origin\//u,'')||'main');
   const created=await git(root,['pr','create','--repo',repo,'--head',info.branch,'--base',base,'--title',input.title.slice(0,250),'--body-file','-'],{command:'gh',input:input.body.slice(0,60_000),allowFail:true,timeout:60_000}).catch(()=>null);
   const url=created&&!created.code?/https:\/\/github\.com\/\S+\/pull\/\d+/u.exec(created.stdout)?.[0]:undefined;

@@ -59,10 +59,10 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   const db = new URL(values.DATABASE_URL);
   if (!['postgres:', 'postgresql:'].includes(db.protocol)) throw new Error('DATABASE_URL must use PostgreSQL.');
-  // Production serves the release app (multai://); development and test serve development builds
-  // (multai-dev://). Each environment accepts only its own fixed callback.
+  // Production serves the release app (pairloop://); development and test serve development builds
+  // (pairloop-dev://). Each environment accepts only its own fixed callback.
   const production = values.NODE_ENV === 'production';
-  const expectedCallback = production ? 'multai://auth/callback' : 'multai-dev://auth/callback';
+  const expectedCallback = production ? 'pairloop://auth/callback' : 'pairloop-dev://auth/callback';
   const callback = new URL(values.DESKTOP_CALLBACK_URI ?? expectedCallback);
   if (callback.href !== expectedCallback) {
     throw new Error(`DESKTOP_CALLBACK_URI must be ${expectedCallback} when NODE_ENV is ${values.NODE_ENV}.`);
@@ -87,7 +87,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: values.DATABASE_URL,
     publicOrigin: origin.origin,
     desktopCallbackUri: callback.href,
-    desktopClientId: production ? 'multai-desktop' : 'multai-desktop-development',
+    desktopClientId: production ? 'pairloop-desktop' : 'pairloop-desktop-development',
     environment: values.NODE_ENV,
     trustedProxies,
     companionOrigins,

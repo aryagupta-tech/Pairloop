@@ -4,7 +4,7 @@ This development client uses a web OAuth client on the collaboration backend and
 
 ## Configure a fresh client
 
-1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview), select the newly authorized MultAI project, and complete Branding with the actual product name and owner-selected support/contact information.
+1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview), select the newly authorized Pairloop project, and complete Branding with the actual product name and owner-selected support/contact information.
 2. Configure Audience for the intended development testers. If the client is in Testing, include each Google account that will participate in acceptance. Keep the scope limited to authentication/profile; this implementation requests `openid profile`.
 3. In Clients, create a **Web application** OAuth client. Add this exact authorized redirect URI for the local backend:
 
@@ -18,10 +18,10 @@ This development client uses a web OAuth client on the collaboration backend and
    GOOGLE_CLIENT_ID=<new-web-client-id>
    GOOGLE_CLIENT_SECRET=<new-web-client-secret>
    PUBLIC_ORIGIN=http://127.0.0.1:4310
-   DESKTOP_CALLBACK_URI=multai-dev://auth/callback
+   DESKTOP_CALLBACK_URI=pairloop-dev://auth/callback
    ```
 
-The Google redirect is the backend HTTP endpoint. **Do not register `multai-dev://auth/callback` as Google's web-client redirect.** The backend validates Google identity, then redirects to that fixed desktop callback with a flow ID and one-use completion code. There are no credentials in the renderer bridge or Google-to-desktop URL.
+The Google redirect is the backend HTTP endpoint. **Do not register `pairloop-dev://auth/callback` as Google's web-client redirect.** The backend validates Google identity, then redirects to that fixed desktop callback with a flow ID and one-use completion code. There are no credentials in the renderer bridge or Google-to-desktop URL.
 
 The setup follows [Google's OpenID Connect guide](https://developers.google.com/identity/openid-connect/openid-connect) and [Google Auth Platform setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid). Use a distinct, authorized HTTPS origin/client for a later production environment; changing client or callback settings invalidates pending sign-in flows.
 
@@ -29,7 +29,7 @@ The setup follows [Google's OpenID Connect guide](https://developers.google.com/
 
 Start the local development database and backend using the root README. Restart the backend after changing its `.env`. `/health/ready` should report `identity: configured_unverified`; that means the fields exist, not that consent or native callback delivery has passed.
 
-Build and run the installed/development desktop app from the same source revision. It must register `multai-dev` for that executable and use the matching service origin. Choose Sign in, approve Google consent in the **system browser**, and allow it to reopen MultAI. The native host must match the callback to the pending flow and verify possession of its private PKCE verifier before completion.
+Build and run the installed/development desktop app from the same source revision. It must register `pairloop-dev` for that executable and use the matching service origin. Choose Sign in, approve Google consent in the **system browser**, and allow it to reopen Pairloop. The native host must match the callback to the pending flow and verify possession of its private PKCE verifier before completion.
 
 Record live acceptance separately from automated tests:
 

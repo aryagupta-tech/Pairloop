@@ -1,7 +1,7 @@
 import {describe,expect,it,vi} from 'vitest';
 import {effortLimits,nativeEffort} from './coordinator';
 
-vi.mock('electron',()=>({app:{getPath:()=>'/tmp/multai-effort-unused'},shell:{openExternal:vi.fn()},safeStorage:{isEncryptionAvailable:()=>false}}));
+vi.mock('electron',()=>({app:{getPath:()=>'/tmp/pairloop-effort-unused'},shell:{openExternal:vi.fn()},safeStorage:{isEncryptionAvailable:()=>false}}));
 
 const levels=['low','medium','high','xhigh','max'] as const;
 const compatible={kind:'compatible',baseUrl:'https://api.example.com/v1'};

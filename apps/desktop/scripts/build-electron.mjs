@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const args = new Set(process.argv.slice(2));
-const devServerUrl = args.has('--dev') ? process.env.MULTAI_DEV_SERVER_URL ?? '' : '';
+const devServerUrl = args.has('--dev') ? process.env.PAIRLOOP_DEV_SERVER_URL ?? '' : '';
 
 function git(...argv) {
   try {

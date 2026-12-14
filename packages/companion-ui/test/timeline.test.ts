@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import type {TimelineItem} from '@multai/companion-core';
+import type {TimelineItem} from '@pairloop/companion-core';
 import {groups} from '../src/Timeline';
 
 const at = '2030-01-01T00:00:00.000Z';

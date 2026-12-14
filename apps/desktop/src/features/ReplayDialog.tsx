@@ -1,4 +1,4 @@
-// Share a read-only replay of this session: a link anyone can open in a browser, without MultAI, until
+// Share a read-only replay of this session: a link anyone can open in a browser, without Pairloop, until
 // it expires or the host revokes it. Screenshots, commands and account details are left out.
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Link2, Trash2 } from 'lucide-react';

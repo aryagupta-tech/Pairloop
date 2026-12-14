@@ -15,7 +15,7 @@ for (const folder of ['dist', 'migrations']) {
   }
 }
 const manifest = {
-  product: 'MultAI', component: 'collaboration-service', version: '0.0.0-dev.1', developmentBuild: true,
+  product: 'Pairloop', component: 'collaboration-service', version: '0.0.0-dev.1', developmentBuild: true,
   sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim(),
   sourceDirty: execFileSync('git', ['status', '--porcelain'], {cwd: root, encoding: 'utf8'}).trim().length > 0,
   builtAt: new Date().toISOString(), node: process.version, files,

@@ -31,7 +31,7 @@
 		path /app /app/*
 		not path /app/auth /app/assets/* /app/downloads/* /app/sw.js /app/manifest.webmanifest /app/favicon.svg /app/icon-192.png /app/icon-512.png /app/apple-touch-icon.png
 	}
-	redir @companionPage https://{$COMPANION_DOMAIN:app.multai.si}{uri} 302
+	redir @companionPage https://{$COMPANION_DOMAIN:app.pairloop.si}{uri} 302
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
@@ -54,7 +54,7 @@
 }
 
 # The browser owns host-only sign-in/controller cookies here. Relative API calls remain same-origin.
-{$COMPANION_DOMAIN:app.multai.si} {
+{$COMPANION_DOMAIN:app.pairloop.si} {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff

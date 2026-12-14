@@ -61,7 +61,7 @@ export class SplitError extends Error {
   constructor(readonly code:string, message:string) {super(message); this.name = 'SplitError';}
 }
 
-const author = ['-c', 'user.name=MultAI', '-c', 'user.email=multai@localhost'];
+const author = ['-c', 'user.name=Pairloop', '-c', 'user.email=pairloop@localhost'];
 const commitTree = async (root:string, tree:string, parents:string[], message:string) =>
   (await git(root, [...author, 'commit-tree', tree, ...parents.flatMap(parent => ['-p', parent]), '-m', message])).stdout.trim();
 
@@ -101,7 +101,7 @@ export interface LaneResult {lane:Lane; commit:string; files:string[]}
 export async function laneResult(lane:Lane, base:string):Promise<LaneResult|null> {
   const tree = await snapshotTree(lane.root);
   if (tree === (await git(lane.root, ['rev-parse', `${base}^{tree}`])).stdout.trim()) return null;
-  const commit = await commitTree(lane.root, tree, [base], `MultAI agent ${lane.index}: ${lane.title}`);
+  const commit = await commitTree(lane.root, tree, [base], `Pairloop agent ${lane.index}: ${lane.title}`);
   const files = (await git(lane.root, ['-c', 'core.quotePath=false', 'diff', '--name-only', '-z', base, commit])).stdout.split('\0').filter(Boolean);
   return {lane, commit, files};
 }
@@ -124,14 +124,14 @@ export async function mergeLanes(root:string, base:string, current:string, resul
     const out = await git(root, ['-c', 'core.quotePath=false', 'merge-tree', '--write-tree', '--name-only', '-z', `--merge-base=${base}`, commit, result.commit], {allowFail: true});
     const [tree, ...rest] = out.stdout.split('\0');
     if (out.code === 0 && tree) {
-      commit = await commitTree(root, tree.trim(), [commit, result.commit], `MultAI: merge agent ${result.lane.index} (${result.lane.title})`);
+      commit = await commitTree(root, tree.trim(), [commit, result.commit], `Pairloop: merge agent ${result.lane.index} (${result.lane.title})`);
       merged.push(result);
     } else if (out.code === 1 && tree) {
       // With -z, conflicted file names follow the tree, then an empty entry and the messages.
       const files = rest.slice(0, Math.max(0, rest.indexOf(''))).filter(Boolean);
       conflicts.push({result, files: [...new Set(files)]});
     } else {
-      throw new SplitError('MERGE_FAILED', 'Git couldn’t merge the agents’ work. MultAI needs Git 2.38 or newer.');
+      throw new SplitError('MERGE_FAILED', 'Git couldn’t merge the agents’ work. Pairloop needs Git 2.38 or newer.');
     }
   }
   return {commit, merged, conflicts};

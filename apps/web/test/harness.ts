@@ -7,7 +7,7 @@ import {createHash, randomBytes, randomUUID} from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import pg from 'pg';
-import type {ActionDescriptor} from '@multai/runtime';
+import type {ActionDescriptor} from '@pairloop/runtime';
 import {ApprovalBroker} from '../../desktop/electron/inference/approvals.ts';
 import {RemoteControlHost, type TrustedPhone} from '../../desktop/electron/service/remote-control.ts';
 
@@ -22,7 +22,7 @@ void assert;
 
 export const base = process.env.TEST_DATABASE_URL;
 if (!base) throw new Error('Set TEST_DATABASE_URL to a disposable PostgreSQL.');
-export const dbName = `multai_e2e_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
+export const dbName = `pairloop_e2e_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
 export const admin = new pg.Pool({connectionString: base, max: 1});
 await admin.query(`CREATE DATABASE ${dbName}`);
 const url = new URL(base); url.pathname = `/${dbName}`;

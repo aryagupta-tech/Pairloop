@@ -1,4 +1,4 @@
-// Drives the installed MultAI (started with --remote-debugging-port=9334) for the demo takes.
+// Drives the installed Pairloop (started with --remote-debugging-port=9334) for the demo takes.
 // Usage: node scripts/drive-demo.mjs <steps.json> [marks.jsonl]
 // Steps: {click:{text|sel, within?, nth?}}, {type:"text", cps?}, {key:"Enter"}, {wait:ms},
 //        {waitFor:{text|sel, timeout?, gone?}}, {shot:path}, {eval:"js"}, {mark:"label", text?|sel?}

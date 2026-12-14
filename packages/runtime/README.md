@@ -1,4 +1,4 @@
-# MultAI host runtime foundation
+# Pairloop host runtime foundation
 
 This private Node 24 library implements an independent local action gate and a file-backed SQLite execution journal. It does not execute commands, contact a provider, expose IPC, create worktrees or implement a desktop runtime. Native worker and collaboration-service integration still have to enforce the same boundaries.
 
@@ -14,6 +14,6 @@ Use one journal per account/service/device inside the OS application-data direct
 
 Results are limited to 64 KiB and event payloads to 128 KiB. The journal stops accepting new records after 10,000 effects or 10,000 retained outbound events, or 64 MiB of outbound payloads. It never silently drops pending delivery or idempotency history. Explicit reviewed retention/cleanup and privacy-preserving diagnostics remain future work.
 
-Run `npm test --workspace @multai/runtime` for real temporary SQLite reopen, single-executor, Plan/Build, permission, generation, changed-byte, expiry, one-use and outbox tests. These establish local library behavior; they do not establish native runtime or real provider acceptance.
+Run `npm test --workspace @pairloop/runtime` for real temporary SQLite reopen, single-executor, Plan/Build, permission, generation, changed-byte, expiry, one-use and outbox tests. These establish local library behavior; they do not establish native runtime or real provider acceptance.
 
 The initial journal schema is version 2. Pre-release version 1 journals are refused rather than automatically migrated; preserve any such local file for explicit review. No deployed journal database is being upgraded by this scaffold.

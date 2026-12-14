@@ -62,7 +62,7 @@ async function start(draftKey: string): Promise<void> {
   } catch {
     if (current !== generation) return;
     cancelVoice();
-    toast('MultAI can’t start the microphone. Check microphone access and your audio device, then try again.', 'error');
+    toast('Pairloop can’t start the microphone. Check microphone access and your audio device, then try again.', 'error');
   }
 }
 

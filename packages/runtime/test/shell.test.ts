@@ -10,7 +10,7 @@ import {fingerprint} from '../src/policy.js';
 import type {ActionDescriptor, Authority} from '../src/policy.js';
 
 async function fixture(script: string, shellCommand?: string) {
-  const folder = await realpath(await mkdtemp(join(tmpdir(), 'multai-shell-')));
+  const folder = await realpath(await mkdtemp(join(tmpdir(), 'pairloop-shell-')));
   const journal = new ExecutionJournal(join(folder, 'journal.sqlite'), {serviceOrigin: 'https://synthetic.example', accountId: 'owner', deviceId: 'host'});
   const descriptor: ActionDescriptor = {version: 1, requestId: randomUUID(), sessionId: 'session', originalOwnerId: 'owner', originalDeviceId: 'host', accountGeneration: 1, sessionGeneration: 1, runtimeGeneration: 1, connectionId: 'connection', payerId: 'owner', resourceIdentity: 'test-command', cwd: folder, expiresAt: Date.now() + 60_000, operation: shellCommand === undefined ? {kind: 'shell', executable: await realpath(process.execPath), argv: ['-e', script], commandText: null} : {kind: 'shell', executable: await realpath(hostShell(shellCommand).executable), argv: hostShell(shellCommand).argv, commandText: shellCommand}};
   const authority: Authority = {actorId: 'owner', actorDeviceId: 'host', role: 'owner', sessionId: 'session', originalOwnerId: 'owner', originalDeviceId: 'host', accountGeneration: 1, sessionGeneration: 1, runtimeGeneration: 1, connectionId: 'connection', payerId: 'owner', mode: 'build', connected: true};
@@ -19,9 +19,9 @@ async function fixture(script: string, shellCommand?: string) {
 }
 
 test('only an exact approved command dispatches, inherits no credential environment and replays once', async t => {
-  const x = await fixture("console.log(process.env.MULTAI_SYNTHETIC_SECRET ?? 'absent'); console.log('verified');"); t.after(() => x.close());
-  process.env.MULTAI_SYNTHETIC_SECRET = 'synthetic-secret';
-  t.after(() => {delete process.env.MULTAI_SYNTHETIC_SECRET;});
+  const x = await fixture("console.log(process.env.PAIRLOOP_SYNTHETIC_SECRET ?? 'absent'); console.log('verified');"); t.after(() => x.close());
+  process.env.PAIRLOOP_SYNTHETIC_SECRET = 'synthetic-secret';
+  t.after(() => {delete process.env.PAIRLOOP_SYNTHETIC_SECRET;});
   const options = {...x, signal: new AbortController().signal};
   await assert.rejects(executeApprovedShell(options), /approval/);
   x.approve();

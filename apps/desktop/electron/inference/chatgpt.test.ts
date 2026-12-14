@@ -5,7 +5,7 @@ import {ChatGptOAuth, verifyChatGptIdentity, type ChatGptRegistration} from './c
 import {ConnectionManager, type ConnectionAccount, type ConnectionRecord} from './connections';
 import type {JsonTransport} from './network';
 
-vi.mock('electron', () => ({app:{getPath:()=>'/tmp/multai-synthetic-unused'}, safeStorage:{isEncryptionAvailable:()=>false,getSelectedStorageBackend:()=> 'basic_text'},shell:{openExternal:vi.fn()}}));
+vi.mock('electron', () => ({app:{getPath:()=>'/tmp/pairloop-synthetic-unused'}, safeStorage:{isEncryptionAvailable:()=>false,getSelectedStorageBackend:()=> 'basic_text'},shell:{openExternal:vi.fn()}}));
 const discovery={issuer:'https://auth.openai.com',authorization_endpoint:'https://auth.openai.com/api/accounts/authorize',token_endpoint:'https://auth.openai.com/api/accounts/oauth/token',jwks_uri:'https://auth.openai.com/.well-known/jwks.json',revocation_endpoint:'https://auth.openai.com/api/accounts/oauth/revoke'};
 const bundle={access_token:'synthetic-access',refresh_token:'synthetic-refresh',id_token:'synthetic-id-token',token_type:'Bearer',expires_in:3600,scope:'openid profile email offline_access resource.invoke chatgpt.tokens.use.direct'};
 const previous:ChatGptRegistration={clientId:'oaiapp_synthetic',hostId:'urn:uuid:synthetic-host',subject:'synthetic-subject',email:'synthetic@example.test',accessToken:'synthetic-access',refreshToken:'synthetic-refresh',idToken:'synthetic-id',scopes:['chatgpt.tokens.use.direct'],expiresAt:Date.now()+3600000};
@@ -31,7 +31,7 @@ describe('official ChatGPT public-client flow',()=>{
       authorization=new URL(url);
       expect(authorization.origin).toBe('https://auth.openai.com');
       expect(authorization.searchParams.get('client_id')).toBe('dynamic_agent_client');
-      expect(authorization.searchParams.get('agent_name_hint')).toBe('MultAI');
+      expect(authorization.searchParams.get('agent_name_hint')).toBe('Pairloop');
       expect(authorization.searchParams.get('ext_agent_host_id')).toBe('urn:uuid:synthetic-host');
       const callback=new URL(authorization.searchParams.get('redirect_uri')!);
       expect(callback.hostname).toBe('127.0.0.1'); expect(callback.pathname).toBe('/auth/callback');

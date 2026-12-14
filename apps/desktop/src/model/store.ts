@@ -80,7 +80,7 @@ interface State {
   hostApprovals: HostApproval[];
   /** Per-session access level this host chose; absent means ask. */
   access: Record<string, AccessLevel>;
-  /** Invitation token from a multai:// (multai-dev:// in development) join link, awaiting the person's confirmation. */
+  /** Invitation token from a pairloop:// (pairloop-dev:// in development) join link, awaiting the person's confirmation. */
   joinPrompt: string | null;
   sending: Record<string, boolean>;
   loading: Record<string, boolean>;
@@ -119,11 +119,11 @@ interface Actions {
   dismissToast(id: number): void;
 }
 
-const PREFS_KEY = 'multai.prefs.v1';
+const PREFS_KEY = 'pairloop.prefs.v1';
 // Drafts are scoped to the account that wrote them (Pairloop.md §4): a signed-out
 // or different account never sees them, and sign-out preserves each account's own.
 export const draftStorageKey = (accountId: string | null): string =>
-  `multai.drafts.v1:${accountId ?? 'signed-out'}`;
+  `pairloop.drafts.v1:${accountId ?? 'signed-out'}`;
 
 const defaultPrefs: Preferences = {
   theme: 'dark', density: 'comfortable', textSize: 'default', motion: 'system', defaultKind: 'instruction', showToolDetails: false, autoRun: true,
@@ -280,7 +280,7 @@ export const useApp = create<State & Actions>()((set, get) => {
       if (!text || text.length > DRAFT_LIMIT || !s.account) return false;
       if (s.dataMode === 'live') {
         if (!getBridge()) {
-          get().toast('Sending needs the MultAI desktop app. Your draft is saved.', 'error');
+          get().toast('Sending needs the Pairloop desktop app. Your draft is saved.', 'error');
           return false;
         }
         if (s.sending[key]) return false;

@@ -1,4 +1,4 @@
-# MultAI measurements and comparison
+# Pairloop measurements and comparison
 
 ## Local control benchmark — 5 November 2026
 
@@ -14,7 +14,7 @@ Production sources were unchanged from `fd526dee4d188e6d9f8afd669a7e9929e996ce96
 | Operation | Measured samples | Median | p95 |
 |---|---:|---:|---:|
 | Minimal durable atomic file write, without approval checks | 100 | 7.69 ms | 8.92 ms |
-| Prepare, approve and complete a durable write through MultAI | 100 | 10.65 ms | 13.30 ms |
+| Prepare, approve and complete a durable write through Pairloop | 100 | 10.65 ms | 13.30 ms |
 | Replay a completed write's result without replacing its file | 100 | 0.25 ms | 0.39 ms |
 | Sign an owner-control request, validate it at the service, verify it again at the host | 100 | 0.14 ms | 0.17 ms |
 | Reopen SQLite and refuse an unfinished reserved action | 30 | 0.40 ms | 0.63 ms |
@@ -43,7 +43,7 @@ From the repository root, with Node 24:
 
 ```sh
 npm ci --ignore-scripts
-npm run --silent bench:control > /tmp/multai-control-results.json
+npm run --silent bench:control > /tmp/pairloop-control-results.json
 ```
 
 The [runner](control.mjs) creates private disposable folders and SQLite journals,
@@ -57,7 +57,7 @@ machine, filesystem and background activity.
 - **File fixture:** a new 16,384-byte UTF-8 source file for each observation. Both
   paths write a temporary file, sync it and atomically rename it; on POSIX both
   also sync the parent directory. The baseline omits workspace, authority and
-  execution-journal checks. MultAI uses its real `ControlledWorkspace.write`
+  execution-journal checks. Pairloop uses its real `ControlledWorkspace.write`
   with a file-backed `ExecutionJournal` (`journal_mode=DELETE`,
   `synchronous=FULL`). There are 10 warm-up pairs followed by 100 measured pairs,
   alternating which path runs first. Setup and output-content assertions are
@@ -109,12 +109,12 @@ component benchmark, and an omitted capability must not be read as unsupported.
 
 | Product | Documented approach |
 |---|---|
-| **MultAI** | A host-local coding runtime with worktrees and approvals, model connections and parallel agents. Its collaboration workflow adds admitted participants with distinct roles, attributed directions, catch-up briefs, host-reviewed conflicting requests, browser reviewers and paired phone control. [Workflow](../README.md#what-happens-in-a-session), [team permissions](../docs/team-review.md), [phone controls](../docs/mobile-companion.md). |
+| **Pairloop** | A host-local coding runtime with worktrees and approvals, model connections and parallel agents. Its collaboration workflow adds admitted participants with distinct roles, attributed directions, catch-up briefs, host-reviewed conflicting requests, browser reviewers and paired phone control. [Workflow](../README.md#what-happens-in-a-session), [team permissions](../docs/team-review.md), [phone controls](../docs/mobile-companion.md). |
 | **Codex** | Engineering work on a connected host, with worktrees, steering and queued prompts, code review and remote approval decisions through ChatGPT mobile. [Official OpenAI documentation](https://developers.openai.com/blog/mastering-codex-remote-for-engineering). |
 | **Claude Code** | A coding agent across terminal, IDE, desktop and browser. Remote Control connects browser/mobile clients to a local session and synchronizes messages and progress across surfaces. [Overview](https://code.claude.com/docs/en/overview), [Remote Control](https://code.claude.com/docs/en/remote-control). |
 | **T3 Code** | A control plane for multiple existing coding-agent providers, with mid-thread model switching, per-thread branches, diff/PR workflows and desktop, web and mobile clients. [Product](https://t3.codes/), [installation and providers](https://github.com/pingdotgg/t3code/blob/main/docs/user/install.md). |
 
-MultAI targets a team working inside one live agent session, with catch-up
+Pairloop targets a team working inside one live agent session, with catch-up
 briefs, pull request drafts and an agent that checks the app it changes.
 The current evidence does not establish that it writes better code, finishes
 faster or costs less than the products above. Such a claim needs a matched task

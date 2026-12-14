@@ -1,11 +1,11 @@
 # Mobile companion
 
-Follow a MultAI session from a phone, and, as its owner, control your own desktop's agent from it. The agent, your code, the model keys and the approval journal stay on the desktop; the phone only asks.
+Follow a Pairloop session from a phone, and, as its owner, control your own desktop's agent from it. The agent, your code, the model keys and the approval journal stay on the desktop; the phone only asks.
 
 | | Where | Status |
 |---|---|---|
-| Browser companion | [app.multai.si](https://app.multai.si/) (Android Chrome, iPhone Safari; add to home screen) | **Live on the app domain.** The page, browser API calls and host-only cookies stay on `app.multai.si`; no app download is required. |
-| Android app | `apps/mobile/release/pairloop-companion-<version>.apk` (id `si.multai.companion`) | **0.1.5, versionCode 6.** [Download APK](https://app.multai.si/app/android). Uses the original signing key, so it updates 0.1.1. See [the Android README](../apps/mobile/README.md) for verification and installation. |
+| Browser companion | [app.pairloop.si](https://app.pairloop.si/) (Android Chrome, iPhone Safari; add to home screen) | **Live on the app domain.** The page, browser API calls and host-only cookies stay on `app.pairloop.si`; no app download is required. |
+| Android app | `apps/mobile/release/pairloop-companion-<version>.apk` (id `si.pairloop.companion`) | **0.1.5, versionCode 6.** [Download APK](https://app.pairloop.si/app/android). Uses the original signing key, so it updates 0.1.1. See [the Android README](../apps/mobile/README.md) for verification and installation. |
 | iPhone | The browser companion in Safari | No native iOS app, TestFlight or Apple membership. |
 
 ## Three separate ways in
@@ -17,7 +17,7 @@ Follow a MultAI session from a phone, and, as its owner, control your own deskto
 ## Pairing (owner control)
 
 1. On the desktop: **Settings → Paired phones**. Pick the sessions the phone may control (up to 20) and how long (1, 7 or 30 days), then **Pair a phone**. The desktop shows a QR code and a 12-character code (`K7Q2-M9XD-4TPR`). It works **once** and for **five minutes**.
-2. On the phone: scan the QR with the camera (it opens `https://api.multai.si/app/#pair=…`; the code is in the fragment, which is never sent to a server and is removed from the address bar), or open the companion and choose **Pair as owner** and type the code.
+2. On the phone: scan the QR with the camera (it opens `https://api.pairloop.si/app/#pair=…`; the code is in the fragment, which is never sent to a server and is removed from the address bar), or open the companion and choose **Pair as owner** and type the code.
 3. The phone makes its own keys (a P-256 signing key and a P-256 key for encrypted previews; private halves are non-extractable) and claims the code. It shows **six check digits**.
 4. The desktop shows the phone's name, platform, the sessions, the duration, the exact permissions, and **its own** six digits, computed on the desktop from the phone's keys. Confirm only when both screens show the same digits. Confirming stores the phone's public keys on the desktop, OS-encrypted per account and device.
 
@@ -45,7 +45,7 @@ Each request is a signed envelope:
 {v, pairingId, requestId, sessionId, kind, runGeneration, target, issuedAt, expiresAt}
 kind/target: start {instructionId, queueFingerprint} · resolve {…, resolution} · stop {}
              steer {instructionId} · approve|reject {actionId, actionFingerprint}
-signature:   ECDSA P-256 / SHA-256 over "multai-control-v1\n" + sorted-key JSON
+signature:   ECDSA P-256 / SHA-256 over "pairloop-control-v1\n" + sorted-key JSON
 ```
 
 1. **Service** (`apps/backend/src/owner-control.ts`): pairing active and unexpired, host device not revoked, session in scope and owned by that owner on that host, signature valid with the stored key, at most two minutes of life and not expired, `runGeneration` equal to the session's, and the target current (the action pending with that fingerprint in a running run; the instruction pending and the queue fingerprint unchanged; no conflict for a plain start). Duplicate ids return the same request; a reused id with different content is refused.
@@ -70,22 +70,22 @@ The phone never receives the desktop's sign-in, model keys, files, a terminal or
 | Signing and preview keys | Non-extractable WebCrypto keys in IndexedDB | Same, in the app's WebView |
 | Guest review credential | Memory only | Memory only |
 
-Cookie calls need the page's custom `X-MultAI-Client` header; when the browser sends `Origin` or `Sec-Fetch-Site` it must be this origin (browsers omit `Origin` on same-origin GETs). Cookie routes never allow cross-origin calls. The Android app calls the API cross-origin from `https://localhost` with explicit headers only, never cookies. Tokens appear only in URL fragments, never in query strings or logs. The companion page has a strict CSP (`script-src 'self'`, no inline script or style, `connect-src 'self'`); the app's CSP allows only its one service.
+Cookie calls need the page's custom `X-Pairloop-Client` header; when the browser sends `Origin` or `Sec-Fetch-Site` it must be this origin (browsers omit `Origin` on same-origin GETs). Cookie routes never allow cross-origin calls. The Android app calls the API cross-origin from `https://localhost` with explicit headers only, never cookies. Tokens appear only in URL fragments, never in query strings or logs. The companion page has a strict CSP (`script-src 'self'`, no inline script or style, `connect-src 'self'`); the app's CSP allows only its one service.
 
 ## Browser domain and existing links
 
-`app.multai.si` serves the browser companion and proxies its relative `/v1/` calls to the existing backend. `PUBLIC_ORIGIN` remains `https://api.multai.si` for the desktop and Android APIs; `COMPANION_WEB_ORIGIN` is explicitly `https://app.multai.si`. Host and Origin must agree exactly. Browser refresh and owner-controller cookies stay HttpOnly, SameSite=Strict, Secure and host-only; credentials are never shared between subdomains.
+`app.pairloop.si` serves the browser companion and proxies its relative `/v1/` calls to the existing backend. `PUBLIC_ORIGIN` remains `https://api.pairloop.si` for the desktop and Android APIs; `COMPANION_WEB_ORIGIN` is explicitly `https://app.pairloop.si`. Host and Origin must agree exactly. Browser refresh and owner-controller cookies stay HttpOnly, SameSite=Strict, Secure and host-only; credentials are never shared between subdomains.
 
-Google still returns to the existing registered `https://api.multai.si/v1/auth/google/callback`. After verification, a new browser flow is handed off to `https://app.multai.si/app/auth`. No Google client, billing or callback registration changes are required. New browser sign-ins start only on the app host. Old in-flight API flows retain their original PKCE origin and finish on the legacy API callback; their exchange cannot be moved to the app origin.
+Google still returns to the existing registered `https://api.pairloop.si/v1/auth/google/callback`. After verification, a new browser flow is handed off to `https://app.pairloop.si/app/auth`. No Google client, billing or callback registration changes are required. New browser sign-ins start only on the app host. Old in-flight API flows retain their original PKCE origin and finish on the legacy API callback; their exchange cannot be moved to the app origin.
 
-Desktop invitations and pairing QR codes deliberately keep `https://api.multai.si/app/#join=…` and `#pair=…`: Android verifies those paths and opens the installed APK before an HTTP request. Browsers without the APK follow a temporary redirect to the app host with the fragment retained. The legacy API callback, its static assets and APK metadata remain available for compatibility. An already-open old API tab handling only a new fragment needs a normal reload to follow the redirect.
+Desktop invitations and pairing QR codes deliberately keep `https://api.pairloop.si/app/#join=…` and `#pair=…`: Android verifies those paths and opens the installed APK before an HTTP request. Browsers without the APK follow a temporary redirect to the app host with the fragment retained. The legacy API callback, its static assets and APK metadata remain available for compatibility. An already-open old API tab handling only a new fragment needs a normal reload to follow the redirect.
 
 The new domain has its own browser storage. Existing browser users sign in and pair once on the app domain; non-extractable owner keys and HttpOnly cookies are not copied across origins. The installed Android app continues using its existing API origin and secure storage.
 
 ## Service changes
 
 - **Migration `010_owner_control.sql`** (new; earlier migrations untouched): `controller_pairings`, `control_requests`, `host_control_state`, `controller_audit`, and a wider `oauth_flows` client check that adds the companion's web and Android sign-in clients.
-- **Sign-in**: `POST /v1/web/auth/{start,exchange,refresh,logout}` for the browser; `client: "android"` on `/v1/auth/google/start`. Both reuse the existing Google redirect URI (no Google console change) and receive the one-time completion in a fragment: `/app/auth#signin=…` or `multai-companion://auth/callback#signin=…`.
+- **Sign-in**: `POST /v1/web/auth/{start,exchange,refresh,logout}` for the browser; `client: "android"` on `/v1/auth/google/start`. Both reuse the existing Google redirect URI (no Google console change) and receive the one-time completion in a fragment: `/app/auth#signin=…` or `pairloop-companion://auth/callback#signin=…`.
 - **Migration `011_browser_auth_callback.sql`** keeps browser completion on `/app/auth`, outside the Android app’s exact `/app` and `/app/` link filters. Existing `/app/` flow records remain valid at the configured origin during rollout and also complete on `/app/auth`; the Android callback scheme is unchanged.
 - **Pairing (host)**: `POST/GET /v1/controller-pairings`, `GET …/:id`, `POST …/:id/confirm`, `POST …/:id/decline`, `DELETE …/:id`, `GET …/:id/audit`.
 - **Host loop**: `GET /v1/host/control-requests?wait=10` (long poll), `POST /v1/host/control-requests/:id/ack`, `PUT /v1/sessions/:id/control-state`.
@@ -126,4 +126,4 @@ See [verification](verification.md#mobile-companion--2-november-2026) for the fu
 - Owner control polls (2.5 s while a session is open). Notifications/push are not implemented; the phone must be open to see new approvals.
 - Starting a run uses the model currently selected on the desktop; the phone cannot choose a model, change access levels, or use Keep/Apply/Push, the terminal or anything else host-only.
 - The service's rate limit is per IP; very busy shared networks can still hit it.
-- Release APK updates require the same private signing key (`~/.multai/android`, outside Git). Back it up.
+- Release APK updates require the same private signing key (`~/.pairloop/android`, outside Git). Back it up.

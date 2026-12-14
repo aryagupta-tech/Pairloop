@@ -2034,18 +2034,18 @@
    "shots": [
     {
      "id": "phone-install",
-     "src": "phone1/multai-1.mp4",
+     "src": "phone1/pairloop-1.mp4",
      "in": 17,
      "out": 50,
      "speed": 8,
      "kind": "phone",
-     "label": "Android app · from app.multai.si",
+     "label": "Android app · from app.pairloop.si",
      "start": 0,
      "duration": 4.5
     },
     {
      "id": "phone-pair",
-     "src": "phone2/multai-4.mp4",
+     "src": "phone2/pairloop-4.mp4",
      "in": 70,
      "out": 100,
      "speed": 7,
@@ -2056,7 +2056,7 @@
     },
     {
      "id": "phone-prompt",
-     "src": "phone2/multai-4.mp4",
+     "src": "phone2/pairloop-4.mp4",
      "in": 118,
      "out": 178,
      "speed": 14,
@@ -2067,7 +2067,7 @@
     },
     {
      "id": "phone-approve",
-     "src": "phone2/multai-5.mp4",
+     "src": "phone2/pairloop-5.mp4",
      "in": 38,
      "out": 56,
      "speed": 5,

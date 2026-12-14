@@ -1,7 +1,7 @@
 // Browser reviewer (guest): no account, admitted by the host for one session. The credential lives in
 // memory only, so leaving or reloading needs a new admission, as on the desktop's review page.
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {ApiError, Reviewer, type ApiClient, type ReviewEvent, type ReviewView, type TimelineItem} from '@multai/companion-core';
+import {ApiError, Reviewer, type ApiClient, type ReviewEvent, type ReviewView, type TimelineItem} from '@pairloop/companion-core';
 import {Banner, Button, Field, Header, Tabs, errorText} from './ui';
 import {usePoll, useRequestId} from './hooks';
 import {Timeline} from './Timeline';

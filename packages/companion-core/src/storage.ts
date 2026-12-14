@@ -50,7 +50,7 @@ export function safePlainStore(storage: () => Storage | undefined): PlainStore {
   };
 }
 
-const DB = 'multai-companion';
+const DB = 'pairloop-companion';
 /** IndexedDB key storage for browsers and the Android WebView. */
 export function indexedDbKeyStore(name = 'controller-keys'): KeyStore {
   const open = () => new Promise<IDBDatabase>((resolve, reject) => {

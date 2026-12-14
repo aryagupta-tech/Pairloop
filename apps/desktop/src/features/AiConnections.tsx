@@ -56,11 +56,11 @@ export function AiConnections({ api, onSelect }: { api: InferenceConnectionsApi;
       setModels((m) => Object.fromEntries(Object.entries(m).filter(([cid]) => next.some((c) => c.id === cid && c.status === 'ready'))));
     });
     const onSelection = () => { if (mounted.current) setSelection(getSelection()); };
-    window.addEventListener('multai:selection-changed', onSelection);
+    window.addEventListener('pairloop:selection-changed', onSelection);
     return () => {
       mounted.current = false;
       unsubscribe();
-      window.removeEventListener('multai:selection-changed', onSelection);
+      window.removeEventListener('pairloop:selection-changed', onSelection);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api]);
@@ -180,7 +180,7 @@ export function AiConnections({ api, onSelect }: { api: InferenceConnectionsApi;
             </div>
           ) : (
             <>
-              <p className="conn-note">You’ll approve access in your browser. Plan usage needs an eligible ChatGPT account. Your Google sign-in for MultAI stays separate.</p>
+              <p className="conn-note">You’ll approve access in your browser. Plan usage needs an eligible ChatGPT account. Your Google sign-in for Pairloop stays separate.</p>
               <Button variant="primary" className="btn-block" onClick={() => void chatgpt()} disabled={busy !== null || full}>Continue with ChatGPT</Button>
             </>
           )}

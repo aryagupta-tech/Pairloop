@@ -32,8 +32,8 @@ export function SessionHeader({ d }: { d: SessionDetail | null }) {
       setRunIssue(d ? execution.getRunIssue(d.id) : null);
     };
     update();
-    window.addEventListener('multai:selection-changed',update);
-    return () => window.removeEventListener('multai:selection-changed',update);
+    window.addEventListener('pairloop:selection-changed',update);
+    return () => window.removeEventListener('pairloop:selection-changed',update);
   },[d?.id]);
 
   const [sharing,setSharing]=useState(false);

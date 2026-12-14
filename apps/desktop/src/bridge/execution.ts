@@ -76,4 +76,4 @@ export interface HostExecutionApi {
   openIn(sessionId:string,editor:Editor):Promise<Result<null>>;
   onRunChange(listener:(change:HostRunChange)=>void):()=>void;
 }
-export const INFERENCE_IPC={invoke:'multai:inference',connections:'multai:inference-connections',run:'multai:inference-run',approvals:'multai:inference-approvals',terminal:'multai:inference-terminal'} as const;
+export const INFERENCE_IPC={invoke:'pairloop:inference',connections:'pairloop:inference-connections',run:'pairloop:inference-run',approvals:'pairloop:inference-approvals',terminal:'pairloop:inference-terminal'} as const;

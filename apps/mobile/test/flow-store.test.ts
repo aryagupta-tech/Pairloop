@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {nativeFlowKey, nativeFlowStore} from '../src/flow-store.ts';
-import type {SecureStore} from '@multai/companion-core';
+import type {SecureStore} from '@pairloop/companion-core';
 
 const key = 'account.pendingFlow';
 function fixture() {
@@ -45,7 +45,7 @@ test('failed native storage blocks opening a sign-in rather than losing its veri
 });
 
 test('origin-separated names fit native key limits and unsupported storage writes are rejected', async () => {
-  const first = await nativeFlowKey('companion.joinIntent.v1:https://api.multai.si');
+  const first = await nativeFlowKey('companion.joinIntent.v1:https://api.pairloop.si');
   const second = await nativeFlowKey('companion.joinIntent.v1:http://localhost:4319');
   assert.notEqual(first, second);
   assert.match(first, /^[a-zA-Z0-9._-]{1,64}$/u);

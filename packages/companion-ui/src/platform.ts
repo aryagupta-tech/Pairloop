@@ -1,11 +1,11 @@
 // What the shared screens need from the browser or the Android shell.
-import type {AccountPlatform, ControllerPlatform} from '@multai/companion-core';
+import type {AccountPlatform, ControllerPlatform} from '@pairloop/companion-core';
 
 export interface Links {pair?: string; review?: string; signin?: string; join?: string}
 
 export interface CompanionPlatform {
   kind: 'web' | 'android';
-  /** The MultAI service, e.g. https://api.multai.si. */
+  /** The Pairloop service, e.g. https://api.pairloop.si. */
   origin: string;
   account: AccountPlatform;
   controller: ControllerPlatform;
@@ -36,13 +36,13 @@ export function parseLinks(fragment: string): Links {
   return links;
 }
 
-/** A pasted desktop invitation (multai://join?token=…) or browser review link (…/review#… or …/app/#review=…). */
+/** A pasted desktop invitation (pairloop://join?token=…) or browser review link (…/review#… or …/app/#review=…). */
 export function parseInvitation(raw: string): {kind: 'join' | 'review'; token: string} | null {
   const text = raw.trim();
   if(/^[A-Za-z0-9_-]{43}$/u.test(text))return {kind:'join',token:text};
   try {
     const url = new URL(text);
-    if ((url.protocol === 'multai:' || url.protocol === 'multai-dev:') && url.hostname === 'join') {
+    if ((url.protocol === 'pairloop:' || url.protocol === 'pairloop-dev:') && url.hostname === 'join') {
       const token = url.searchParams.get('token') ?? '';
       return /^[A-Za-z0-9_-]{43}$/u.test(token) ? {kind: 'join', token} : null;
     }

@@ -9,7 +9,7 @@ import { Button } from '../ui/primitives';
 const HINTS: Record<LockedAction['hint'], string> = {
   happened: 'The file has the new content, so the save went through.',
   did_not_happen: 'The file doesn’t have the new content, so the save didn’t happen.',
-  unknown: 'MultAI can’t tell from here. Check the files or the terminal.',
+  unknown: 'Pairloop can’t tell from here. Check the files or the terminal.',
 };
 
 export function LockedActions({ sessionId }: { sessionId: string }) {
@@ -22,7 +22,7 @@ export function LockedActions({ sessionId }: { sessionId: string }) {
         <CircleAlert size={15} aria-hidden />
         <div>
           <strong>{locked.length === 1 ? 'One action needs your review' : `${locked.length} actions need your review`}</strong>
-          <p className="field-help">MultAI couldn’t confirm whether {locked.length === 1 ? 'it' : 'they'} finished, so the agent won’t act in this chat until you say what happened. Nothing is retried automatically.</p>
+          <p className="field-help">Pairloop couldn’t confirm whether {locked.length === 1 ? 'it' : 'they'} finished, so the agent won’t act in this chat until you say what happened. Nothing is retried automatically.</p>
         </div>
       </header>
       <ul>

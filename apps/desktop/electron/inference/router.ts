@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {ProviderError,RuntimeError} from '@multai/runtime';
+import {ProviderError,RuntimeError} from '@pairloop/runtime';
 import type {Result} from '../../src/bridge/contract';
 import {toError} from '../service/account';
 import {ConnectionManager} from './connections';

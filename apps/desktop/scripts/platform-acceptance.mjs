@@ -1,11 +1,11 @@
 // Test-only acceptance for an installed or unpacked release build on Windows, Linux or macOS.
 // Never staged into a package. Drives the real app over the DevTools protocol, as a person and
-// the OS would: launch, service connection, multai:// links, single instance and quitting.
+// the OS would: launch, service connection, pairloop:// links, single instance and quitting.
 //
 //   node scripts/platform-acceptance.mjs <app executable> [--os-open "<command that opens a URL>"]
 //
 // --os-open runs e.g. `xdg-open` or `cmd /c start ""` with an invite link, to prove the operating
-// system routes multai:// to this installation. Without it the link is passed the way an OS
+// system routes pairloop:// to this installation. Without it the link is passed the way an OS
 // passes it: as an argument to a second launch.
 import { spawn, execSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -13,7 +13,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const [executable, ...rest] = process.argv.slice(2);
 const osOpenIndex = rest.indexOf('--os-open');
 const osOpen = osOpenIndex >= 0 ? rest[osOpenIndex + 1] : null;
-const extraArgs = (process.env.MULTAI_ACCEPTANCE_ARGS ?? '').split(' ').filter(Boolean);
+const extraArgs = (process.env.PAIRLOOP_ACCEPTANCE_ARGS ?? '').split(' ').filter(Boolean);
 if (!executable) throw new Error('Usage: platform-acceptance.mjs <app executable> [--os-open "<command>"]');
 
 const port = 9339;
@@ -61,7 +61,7 @@ async function until(expression, timeoutMs = 20_000) {
 }
 
 const token = 'A'.repeat(43);
-const link = `multai://join?token=${token}`;
+const link = `pairloop://join?token=${token}`;
 const app = spawn(executable, [`--remote-debugging-port=${port}`, ...extraArgs], { stdio: ['ignore', 'pipe', 'pipe'] });
 let appOutput = '';
 app.stdout.on('data', d => { appOutput += d; });
@@ -71,31 +71,31 @@ app.once('exit', code => { exited = code ?? 0; });
 
 try {
   const loaded = await until("document.readyState === 'complete' && document.body.innerText.length > 50 && document.title");
-  check('app starts and renders its window', loaded === 'MultAI', loaded);
+  check('app starts and renders its window', loaded === 'Pairloop', loaded);
 
-  const build = await until('(async () => JSON.stringify(await window.multai.getBuildInfo()))()');
+  const build = await until('(async () => JSON.stringify(await window.pairloop.getBuildInfo()))()');
   const info = build ? JSON.parse(build) : {};
   check('reports this platform', info.platform === process.platform, info.platform);
   check('is the production channel', info.channel === 'production', info.channel);
-  check('talks to the hosted service', info.serviceOrigin === 'https://api.multai.si', info.serviceOrigin);
+  check('talks to the hosted service', info.serviceOrigin === 'https://api.pairloop.si', info.serviceOrigin);
 
-  const isolation = await evaluate("typeof require === 'undefined' && typeof process === 'undefined' && Object.isFrozen(window.multai)");
+  const isolation = await evaluate("typeof require === 'undefined' && typeof process === 'undefined' && Object.isFrozen(window.pairloop)");
   check('renderer has no Node access and a frozen bridge', isolation === true, isolation);
 
-  const health = await until("(async () => { const h = await window.multai.service.health(); return h.reachable && h.database === 'ready' && JSON.stringify(h); })()", 30_000);
-  check('reaches api.multai.si and its database from this machine', typeof health === 'string', health || appOutput.slice(-300));
+  const health = await until("(async () => { const h = await window.pairloop.service.health(); return h.reachable && h.database === 'ready' && JSON.stringify(h); })()", 30_000);
+  check('reaches api.pairloop.si and its database from this machine', typeof health === 'string', health || appOutput.slice(-300));
 
-  const status = await evaluate('(async () => (await window.multai.service.authState()).status)()').catch(e => e.message);
+  const status = await evaluate('(async () => (await window.pairloop.service.authState()).status)()').catch(e => e.message);
   check('reports a sign-in state without crashing', ['signed-out', 'signed-in'].includes(status), status);
 
   // The OS hands a clicked link to a second launch, which forwards it and exits.
   if (osOpen) execSync(`${osOpen} "${link}"`, { stdio: 'ignore', shell: true });
   else spawn(executable, [link], { stdio: 'ignore' });
   const joined = await until("document.querySelector('[role=dialog]')?.innerText.includes('Sign in first') ? 'join dialog (signed out)' : document.querySelector('[role=dialog] input')?.value", 20_000);
-  check(osOpen ? 'the OS routes multai:// links to the running app' : 'a link passed to a second launch reaches the running app', Boolean(joined), joined);
+  check(osOpen ? 'the OS routes pairloop:// links to the running app' : 'a link passed to a second launch reaches the running app', Boolean(joined), joined);
   await evaluate("[...document.querySelectorAll('button')].find(b => /OK|Cancel/.test(b.innerText))?.click(); true").catch(() => undefined);
 
-  const malformed = spawn(executable, ['multai://join?token=<script>alert(1)</script>'], { stdio: 'ignore' });
+  const malformed = spawn(executable, ['pairloop://join?token=<script>alert(1)</script>'], { stdio: 'ignore' });
   const malformedExit = await Promise.race([new Promise(resolve => malformed.once('exit', resolve)), sleep(15_000).then(() => 'still running')]);
   await sleep(1000);
   const afterMalformed = await evaluate("document.querySelector('[role=dialog]') ? 'dialog opened' : 'ignored'");

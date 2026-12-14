@@ -7,7 +7,7 @@ import type {ConnectionManager} from './connections';
 import type {HostCoordinator} from './coordinator';
 import {TerminalHost} from './terminal';
 
-vi.mock('electron',()=>({app:{getPath:()=>'/tmp/multai-router-unused'},shell:{openExternal:vi.fn()},safeStorage:{isEncryptionAvailable:()=>false}}));
+vi.mock('electron',()=>({app:{getPath:()=>'/tmp/pairloop-router-unused'},shell:{openExternal:vi.fn()},safeStorage:{isEncryptionAvailable:()=>false}}));
 
 function fixture(){
   const calls:string[]=[];
@@ -64,7 +64,7 @@ describe('inference IPC validation boundaries',()=>{
       });
       await vi.waitFor(()=>expect(coordinator.terminalRoot).toHaveBeenCalled());
       if(stopAll)terminal.stopAll();else terminal.stop(sessionId);
-      prepared('/multai-canceled-command');
+      prepared('/pairloop-canceled-command');
       expect(await pending).toEqual({ok:false,error:{code:'TERMINAL_STOPPED',message:'The command was canceled before it started.'}});
     }
   });

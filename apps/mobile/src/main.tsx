@@ -1,16 +1,16 @@
 // The Android shell. Secrets (refresh token, device proof, owner credential) go to the Android Keystore
 // through the SecureStore plugin; signing keys are non-extractable WebCrypto keys. Sign-in opens a Custom
-// Tab (Google does not allow embedded web views) and comes back on multai-companion://auth/callback.
+// Tab (Google does not allow embedded web views) and comes back on pairloop-companion://auth/callback.
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {App as CapApp} from '@capacitor/app';
 import {Browser} from '@capacitor/browser';
 import {registerPlugin} from '@capacitor/core';
-import {indexedDbKeyStore, safePlainStore, type SecureStore} from '@multai/companion-core';
-import {CompanionApp, type CompanionPlatform} from '@multai/companion-ui';
+import {indexedDbKeyStore, safePlainStore, type SecureStore} from '@pairloop/companion-core';
+import {CompanionApp, type CompanionPlatform} from '@pairloop/companion-ui';
 import {nativeLinks} from './links';
 import {nativeFlowStore} from './flow-store';
-import '@multai/companion-ui/styles.css';
+import '@pairloop/companion-ui/styles.css';
 
 declare const __COMPANION_VERSION__: string;
 declare const __SERVICE_ORIGIN__: string;

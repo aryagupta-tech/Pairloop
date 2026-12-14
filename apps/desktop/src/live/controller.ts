@@ -39,7 +39,7 @@ const api = () => getBridge()!.service;
 /* ------------------------------------------------------------ errors */
 
 const FRIENDLY: Record<string, string> = {
-  offline_unsent: 'Can’t reach MultAI right now. Check your internet connection. MultAI keeps trying and reconnects on its own.',
+  offline_unsent: 'Can’t reach Pairloop right now. Check your internet connection. Pairloop keeps trying and reconnects on its own.',
   network_uncertain: 'The connection dropped before the service confirmed. Send again to retry safely; it won’t be duplicated.',
   identity_unavailable: 'Google sign-in isn’t available on this service right now. Try again in a few minutes.',
   invitation_unavailable: 'This invitation expired, was revoked, or its session was deleted. Ask for a new one.',
@@ -77,7 +77,7 @@ async function call<T>(p: Promise<Result<T>>): Promise<T | null> {
 
 /* ------------------------------------------------------------ local, per-account state */
 
-const localKey = (userId: string) => `multai.local.v1:${userId}`;
+const localKey = (userId: string) => `pairloop.local.v1:${userId}`;
 
 function readLocal(userId: string): LocalState {
   try {
@@ -176,7 +176,7 @@ async function applyAuth(state: AuthState): Promise<void> {
 
 function readDrafts(userId: string): Record<string, Draft> {
   try {
-    return JSON.parse(localStorage.getItem(`multai.drafts.v1:${userId}`) ?? '{}') as Record<string, Draft>;
+    return JSON.parse(localStorage.getItem(`pairloop.drafts.v1:${userId}`) ?? '{}') as Record<string, Draft>;
   } catch {
     return {};
   }
@@ -206,7 +206,7 @@ export async function start(): Promise<void> {
   svc.onJoinLink((token) => useApp.setState({ joinPrompt: token, overlay: 'join' }));
   void checkHealth();
   // The launch screen waits for this answer, so a failed check must still end in a state.
-  const initial = await svc.authState().catch((): AuthState => ({ status: 'signed-out', error: { code: 'network_uncertain', message: 'MultAI couldn’t check your sign-in.' } }));
+  const initial = await svc.authState().catch((): AuthState => ({ status: 'signed-out', error: { code: 'network_uncertain', message: 'Pairloop couldn’t check your sign-in.' } }));
   await applyAuth(initial);
   // Membership changes (admissions, new sessions from another device) arrive by polling.
   pollTimer = setInterval(() => {
@@ -481,7 +481,7 @@ export const INVITE_TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 /** Standard HTTPS invitations can be tapped in messaging apps and joined in a browser. */
 export function inviteLink(token:string):string {
-  const origin=useApp.getState().build?.serviceOrigin??'https://api.multai.si';
+  const origin=useApp.getState().build?.serviceOrigin??'https://api.pairloop.si';
   const url=new URL('/app/',origin);
   url.hash=new URLSearchParams({join:token}).toString();
   return url.href;
@@ -492,7 +492,7 @@ export function parseInvite(input:string):string|null {
   const trimmed=input.trim();if(INVITE_TOKEN.test(trimmed))return trimmed;
   try{
     const url=new URL(trimmed);let token:string|null=null;
-    if(['multai:','multai-dev:'].includes(url.protocol)&&url.hostname==='join'&&(url.pathname===''||url.pathname==='/'))token=url.searchParams.get('token');
+    if(['pairloop:','pairloop-dev:'].includes(url.protocol)&&url.hostname==='join'&&(url.pathname===''||url.pathname==='/'))token=url.searchParams.get('token');
     else if(['https:','http:'].includes(url.protocol)&&['/app','/app/'].includes(url.pathname))token=new URLSearchParams(url.hash.slice(1)).get('join');
     return token&&INVITE_TOKEN.test(token)?token:null;
   }catch{return null;}

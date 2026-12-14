@@ -1,4 +1,4 @@
-// Android emulator run of the installed test build (si.multai.companion.test): the real APK, WebView and
+// Android emulator run of the installed test build (si.pairloop.companion.test): the real APK, WebView and
 // Keystore plugin against a local service reached through `adb reverse`, with the desktop's real
 // RemoteControlHost as the original host. Covers pairing, start + approve, Stop, process death,
 // rotation, an in-place update that keeps the pairing, and uninstall. This is an emulator, not a phone.
@@ -13,11 +13,11 @@ import {_android as android, type AndroidDevice, type Page} from 'playwright';
 import {PORT, call, desktop, hostSession, repo, seedUser, startService, stopService, wait} from '../../web/test/harness.ts';
 
 const [v1, v2] = process.argv.slice(2);
-const firstVersion = Number(process.env.MULTAI_E2E_FIRST_VERSION ?? 1), secondVersion = Number(process.env.MULTAI_E2E_SECOND_VERSION ?? 2);
+const firstVersion = Number(process.env.PAIRLOOP_E2E_FIRST_VERSION ?? 1), secondVersion = Number(process.env.PAIRLOOP_E2E_SECOND_VERSION ?? 2);
 if (!v1 || !v2) throw new Error('Pass the version 1 and version 2 test APKs.');
 const sdk = process.env.ANDROID_HOME!;
 const adb = (...args: string[]) => execFileSync(path.join(sdk, 'platform-tools/adb'), args, {encoding: 'utf8'}).trim();
-const APP = 'si.multai.companion.test';
+const APP = 'si.pairloop.companion.test';
 const shots = process.env.E2E_SHOTS ?? path.join(repo, 'apps/mobile/test/screenshots');
 mkdirSync(shots, {recursive: true});
 const results: {name: string; ok: boolean; detail?: string}[] = [];
@@ -33,7 +33,7 @@ let stopDesktop: (() => Promise<void> | void) | undefined;
 async function attach(): Promise<Page> {
   device ??= (await android.devices())[0];
   if (!device) throw new Error('No Android device or emulator is connected.');
-  adb('shell', 'am', 'start', '-W', '-n', `${APP}/si.multai.companion.MainActivity`);
+  adb('shell', 'am', 'start', '-W', '-n', `${APP}/si.pairloop.companion.MainActivity`);
   // After a force-stop the app runs in a new process; attach to that process's WebView, not a stale one.
   const pid = Number(adb('shell', 'pidof', APP));
   const webview = device.webViews().find(view => view.pid() === pid) ?? await device.waitForEvent('webview', {predicate: view => view.pid() === pid, timeout: 20_000});
@@ -68,7 +68,7 @@ try {
   await step('an HTTPS invitation opens inside the app and survives Android process death', async () => {
     // Same production URL shape; the test APK is restricted to its local test service.
     const link = `http://localhost:${PORT}/app/#join=${'A'.repeat(43)}`;
-    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', link, '-n', `${APP}/si.multai.companion.MainActivity`);
+    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', link, '-n', `${APP}/si.pairloop.companion.MainActivity`);
     await page.getByRole('heading', {name: 'Join a session'}).waitFor({timeout: 15_000});
     await page.getByRole('button', {name: 'Sign in with Google'}).waitFor();
     assert.match(await page.textContent('body') ?? '', /no app download is needed/u);
@@ -112,12 +112,12 @@ try {
     const stored = await page.evaluate(() => JSON.stringify({...localStorage}));
     assert.doesNotMatch(stored, /"controller\.credential"/u);
     const extractable = await page.evaluate(async () => {
-      const db = await new Promise<IDBDatabase>((resolve, reject) => {const r = indexedDB.open('multai-companion'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);});
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {const r = indexedDB.open('pairloop-companion'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);});
       const keys = await new Promise<{signing: CryptoKeyPair}>((resolve) => {const r = db.transaction('keys').objectStore('keys').get('controller-keys'); r.onsuccess = () => resolve(r.result);});
       return keys.signing.privateKey.extractable;
     });
     assert.equal(extractable, false);
-    const prefs = adb('shell', 'run-as', APP, 'cat', `/data/data/${APP}/shared_prefs/multai_secure_v1.xml`);
+    const prefs = adb('shell', 'run-as', APP, 'cat', `/data/data/${APP}/shared_prefs/pairloop_secure_v1.xml`);
     assert.match(prefs, /controller\.credential/u, 'the credential is stored by the Keystore plugin');
     assert.doesNotMatch(prefs, /[A-Za-z0-9_-]{43}<\/string>/u, 'and only as ciphertext');
   });
@@ -220,7 +220,7 @@ try {
   await step('revoking on the desktop ends owner control in the app', async () => {
     await remote.revokePairing(pairingId);
     await page.getByText('This phone was removed on the desktop', {exact: false}).waitFor({timeout: 25_000});
-    const prefs = adb('shell', 'run-as', APP, 'cat', `/data/data/${APP}/shared_prefs/multai_secure_v1.xml`);
+    const prefs = adb('shell', 'run-as', APP, 'cat', `/data/data/${APP}/shared_prefs/pairloop_secure_v1.xml`);
     assert.doesNotMatch(prefs, /controller\.credential/u, 'the dead credential is erased from the Keystore storage');
   });
 

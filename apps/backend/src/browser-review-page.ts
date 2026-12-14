@@ -1,7 +1,7 @@
 /** Same-origin, dependency-free browser review. Credentials remain in this tab's memory only. */
 export const REVIEW_HTML=String.raw`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MultAI · Team review</title><link rel="stylesheet" href="/review.css"><script defer src="/review.js"></script></head>
-<body><header><a href="/review" aria-label="MultAI team review">MultAI</a><span>Team review</span><button id="leave" hidden>Leave review</button></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pairloop · Team review</title><link rel="stylesheet" href="/review.css"><script defer src="/review.js"></script></head>
+<body><header><a href="/review" aria-label="Pairloop team review">Pairloop</a><span>Team review</span><button id="leave" hidden>Leave review</button></header>
 <main><h1 id="title">Review a teammate’s work</h1><p id="status" role="status" aria-live="polite">The host admits you before anything is shared.</p><p id="error" role="alert"></p>
 <section id="join"><form id="join-form"><label for="name">Your name</label><input id="name" maxlength="60" autocomplete="name" required><button type="submit">Ask to join</button></form><p class="muted">No installation or AI account needed. Your host confirms your identity and admission. Access stays in this tab only; reloading requires a new admission.</p></section>
 <section id="pending" hidden><h2>Waiting for the host</h2><p>Your name has been sent to the host. Keep this tab open.</p></section>

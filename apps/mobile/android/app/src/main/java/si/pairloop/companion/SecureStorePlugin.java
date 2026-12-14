@@ -26,8 +26,8 @@ import javax.crypto.spec.GCMParameterSpec;
  */
 @CapacitorPlugin(name = "SecureStore")
 public class SecureStorePlugin extends Plugin {
-    private static final String KEY_ALIAS = "multai_companion_secure_v1";
-    private static final String PREFS = "multai_secure_v1";
+    private static final String KEY_ALIAS = "pairloop_companion_secure_v1";
+    private static final String PREFS = "pairloop_secure_v1";
     private static final Pattern NAME = Pattern.compile("^[a-zA-Z0-9._-]{1,64}$");
 
     private SharedPreferences prefs() {

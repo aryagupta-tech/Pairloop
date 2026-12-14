@@ -2,13 +2,13 @@ import type { BuildInfo, DesktopBridge } from './contract';
 
 declare global {
   interface Window {
-    multai?: DesktopBridge;
+    pairloop?: DesktopBridge;
   }
 }
 
 /** The preload bridge, or null when the renderer runs in a plain browser preview. */
 export function getBridge(): DesktopBridge | null {
-  return typeof window === 'undefined' ? null : window.multai ?? null;
+  return typeof window === 'undefined' ? null : window.pairloop ?? null;
 }
 
 export async function loadBuildInfo(): Promise<BuildInfo> {

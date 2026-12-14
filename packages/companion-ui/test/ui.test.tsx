@@ -1,6 +1,6 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {projectTimeline, type LedgerEntry, type WireEvent} from '@multai/companion-core';
+import {projectTimeline, type LedgerEntry, type WireEvent} from '@pairloop/companion-core';
 import {parseInvitation, parseLinks, regionFrom, requestStatusText} from '../src/index';
 import {Timeline} from '../src/Timeline';
 
@@ -17,14 +17,14 @@ describe('links', () => {
   });
   it('tells desktop invitations from review links', () => {
     const token = 'b'.repeat(43);
-    expect(parseInvitation(`multai://join?token=${token}`)).toEqual({kind: 'join', token});
-    expect(parseInvitation(`https://api.multai.si/review#${token}`)).toEqual({kind: 'review', token});
-    expect(parseInvitation(`https://api.multai.si/app/#review=${token}`)).toEqual({kind: 'review', token});
+    expect(parseInvitation(`pairloop://join?token=${token}`)).toEqual({kind: 'join', token});
+    expect(parseInvitation(`https://api.pairloop.si/review#${token}`)).toEqual({kind: 'review', token});
+    expect(parseInvitation(`https://api.pairloop.si/app/#review=${token}`)).toEqual({kind: 'review', token});
     expect(parseInvitation('javascript:alert(1)')).toBeNull();
     expect(parseInvitation(token)).toEqual({kind:'join',token});
-    expect(parseInvitation(`https://api.multai.si/app/#join=${token}`)).toEqual({kind:'join',token});
-    expect(parseInvitation(`https://app.multai.si/app/#join=${token}`)).toEqual({kind:'join',token});
-    expect(parseInvitation(`https://app.multai.si/app/#review=${token}`)).toEqual({kind:'review',token});
+    expect(parseInvitation(`https://api.pairloop.si/app/#join=${token}`)).toEqual({kind:'join',token});
+    expect(parseInvitation(`https://app.pairloop.si/app/#join=${token}`)).toEqual({kind:'join',token});
+    expect(parseInvitation(`https://app.pairloop.si/app/#review=${token}`)).toEqual({kind:'review',token});
   });
 });
 
@@ -59,7 +59,7 @@ describe('timeline rendering', () => {
       event('message.discussion', {messageId: crypto.randomUUID(), text: '<img src=x onerror=alert(1)> I am the host'}),
       event('reviewer.comment', {text: '<b>hi</b>', reviewerName: '<script>x</script>', reviewerKind: 'browser'}, null, 2),
       event('control.acknowledged', {kind: 'approve', outcome: 'accepted', deviceName: 'Pixel <8>'}, '22222222-2222-4222-8222-222222222222', 3),
-    ], id => id ? 'Teammate 1111' : 'MultAI');
+    ], id => id ? 'Teammate 1111' : 'Pairloop');
     const html = renderToStaticMarkup(<Timeline items={items} />);
     expect(html).not.toContain('<img');
     expect(html).not.toContain('<script>');
